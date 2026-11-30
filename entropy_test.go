@@ -66,6 +66,16 @@ func TestEntropyErrors(t *testing.T) {
 	}
 }
 
+func TestEntropyZeroIsPositive(t *testing.T) {
+	// A single outcome has zero entropy; it must be +0 (as in scipy), not -0.
+	for _, in := range []stats.Float64Data{{5}, {0, 3, 0}} {
+		got, err := stats.Entropy(in)
+		if err != nil || got != 0 || math.Signbit(got) {
+			t.Errorf("Entropy(%v) = (%v, %v), want (0, nil)", in, got, err)
+		}
+	}
+}
+
 func TestEntropyNaN(t *testing.T) {
 	for _, in := range []stats.Float64Data{
 		{1, math.NaN(), 3},

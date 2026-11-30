@@ -2,7 +2,9 @@ package stats
 
 import "math"
 
-// Entropy provides calculation of the entropy
+// Entropy returns the Shannon entropy, in nats, of the input normalized
+// to sum to 1. It returns ErrNegative for negative values and ErrZero when
+// every value is zero; a NaN in the input makes the result NaN.
 func Entropy(input Float64Data) (float64, error) {
 	input, err := normalize(input)
 	if err != nil {
@@ -16,7 +18,8 @@ func Entropy(input Float64Data) (float64, error) {
 		}
 		result += (v * math.Log(v))
 	}
-	return -result, nil
+	// 0 - result rather than -result so a zero entropy is +0, not -0.
+	return 0 - result, nil
 }
 
 // normalize divides each value by the sum of all values,
