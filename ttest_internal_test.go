@@ -7,18 +7,18 @@ import (
 
 func TestRegIncBetaBoundary(t *testing.T) {
 	// x=0 should return 0
-	if result := regIncBeta(1, 1, 0); result != 0 {
+	if result := regIncBeta(1, 1, 0, 1); result != 0 {
 		t.Errorf("regIncBeta(1,1,0) = %v, want 0", result)
 	}
 
 	// x=1 should return 1
-	if result := regIncBeta(1, 1, 1); result != 1 {
+	if result := regIncBeta(1, 1, 1, 0); result != 1 {
 		t.Errorf("regIncBeta(1,1,1) = %v, want 1", result)
 	}
 
 	// Parameters that force near-zero intermediate values in Lentz's algorithm.
 	// Very large a with x near 1 causes d = 1 - (a+b)*x/(a+1) to approach zero.
-	result := regIncBeta(1e15, 0.5, 1-1e-16)
+	result := regIncBeta(1e15, 0.5, 1-1e-16, 1-(1-1e-16))
 	if math.IsNaN(result) || math.IsInf(result, 0) {
 		t.Errorf("regIncBeta with extreme params should not be NaN/Inf, got %v", result)
 	}
@@ -41,7 +41,7 @@ func TestRegIncBetaBoundary(t *testing.T) {
 		{1e8, 1e8, 0.5},
 	}
 	for _, tc := range extremeCases {
-		result := regIncBeta(tc[0], tc[1], tc[2])
+		result := regIncBeta(tc[0], tc[1], tc[2], 1-tc[2])
 		if math.IsNaN(result) || math.IsInf(result, 0) {
 			t.Errorf("regIncBeta(%v, %v, %v) = %v, should not be NaN/Inf", tc[0], tc[1], tc[2], result)
 		}
@@ -67,7 +67,7 @@ func TestRegIncBetaLoopGuards(t *testing.T) {
 		{0.5, 1e-20, 0.5},
 	}
 	for _, tc := range cases {
-		result := regIncBeta(tc[0], tc[1], tc[2])
+		result := regIncBeta(tc[0], tc[1], tc[2], 1-tc[2])
 		if math.IsNaN(result) || math.IsInf(result, 0) {
 			t.Errorf("regIncBeta(%v, %v, %v) should not be NaN/Inf, got %v", tc[0], tc[1], tc[2], result)
 		}
@@ -127,6 +127,7 @@ func TestTSfSmallT(t *testing.T) {
 		{1.0, 10, 0.340893132302},
 		{2.0, 5, 0.10193947883},
 		{3.0, 1, 0.204832764699},
+		{1e-8, 1e5, 0.999999992021}, // x rounds to 1; needs 1-x computed directly
 	}
 	for _, tc := range cases {
 		p := 2 * tSf(tc.t, tc.df)
