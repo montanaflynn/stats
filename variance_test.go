@@ -145,3 +145,20 @@ func TestVarianceExtremeScales(t *testing.T) {
 		}
 	}
 }
+
+func BenchmarkVariance(b *testing.B) {
+	for _, bc := range []struct {
+		name string
+		n    int
+	}{{"n=10", 10}, {"n=1000", 1000}} {
+		d := make(stats.Float64Data, bc.n)
+		for i := range d {
+			d[i] = math.Sin(float64(i)) * 100
+		}
+		b.Run(bc.name, func(b *testing.B) {
+			for i := 0; i < b.N; i++ {
+				benchmarkSink, _ = stats.Variance(d)
+			}
+		})
+	}
+}
