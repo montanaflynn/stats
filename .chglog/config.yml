@@ -13,6 +13,7 @@ options:
         - Remove
         - feat
         - fix
+        - perf
         - chore
         - ci
   commit_groups:
@@ -20,11 +21,13 @@ options:
     title_maps:
       feat: Add
       fix: Fix
+      perf: Performance
       chore: Chore
       ci: CI
     title_order:
       - feat
       - fix
+      - perf
       - ci
       - chore
   header:
