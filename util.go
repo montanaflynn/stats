@@ -43,7 +43,11 @@ func hasNaN(input Float64Data) bool {
 func unitExponent(input Float64Data) int {
 	var max float64
 	for _, v := range input {
-		max = math.Max(max, math.Abs(v))
+		// A plain comparison is several times faster than math.Max. A NaN
+		// still wins: a != a catches it, and nothing compares greater after.
+		if a := math.Abs(v); a > max || a != a {
+			max = a
+		}
 	}
 	_, e := math.Frexp(max)
 	if e < -1021 {
