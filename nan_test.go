@@ -30,6 +30,8 @@ func TestOrderStatisticsPropagateNaN(t *testing.T) {
 			{"Percentile", func() (float64, error) { return stats.Percentile(d, 50) }},
 			{"PercentileNearestRank", func() (float64, error) { return stats.PercentileNearestRank(d, 50) }},
 			{"PercentileOfScore", func() (float64, error) { return stats.PercentileOfScore(d, 2) }},
+			{"PercentileWeighted", func() (float64, error) { return stats.PercentileWeighted(d, y, 50) }},
+			{"PercentileWeighted weights", func() (float64, error) { return stats.PercentileWeighted(y, d, 50) }},
 			{"ChebyshevDistance", func() (float64, error) { return stats.ChebyshevDistance(d, y) }},
 			{"ChebyshevDistance swapped", func() (float64, error) { return stats.ChebyshevDistance(y, d) }},
 			{"Spearman", func() (float64, error) { return stats.Spearman(d, y) }},
@@ -43,12 +45,20 @@ func TestOrderStatisticsPropagateNaN(t *testing.T) {
 			}
 		}
 
+		if q, err := stats.Quartile(d); err != nil || !allNaN([]float64{q.Q1, q.Q2, q.Q3}) {
+			t.Errorf("Quartile(%v) = %+v, %v; want all NaN", d, q, err)
+		}
 		if got, err := stats.Rank(d); err != nil || len(got) != len(d) || !allNaN(got) {
 			t.Errorf("Rank(%v) = %v, %v; want all NaN", d, got, err)
 		}
 		if _, _, err := stats.Histogram(d, 2); err != stats.ErrNaN {
 			t.Errorf("Histogram(%v) error = %v; want ErrNaN", d, err)
 		}
+	}
+
+	// Invalid weights are still reported when the data has a NaN.
+	if _, err := stats.PercentileWeighted(stats.Float64Data{nan, 1}, stats.Float64Data{1, -1}, 50); err != stats.ErrNegative {
+		t.Errorf("PercentileWeighted with NaN data and a negative weight error = %v; want ErrNegative", err)
 	}
 }
 
