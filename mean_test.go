@@ -105,6 +105,28 @@ func TestGeometricMean(t *testing.T) {
 	}
 }
 
+func TestHarmonicMeanExtremeValues(t *testing.T) {
+	small := math.SmallestNonzeroFloat64
+	inf := math.Inf(1)
+	for _, c := range []struct {
+		in   []float64
+		want float64
+	}{
+		{[]float64{small}, small},
+		{[]float64{1e-308, 1e-308}, 1e-308},
+		{[]float64{math.MaxFloat64, math.MaxFloat64}, math.MaxFloat64},
+		{[]float64{small, inf}, 2 * small},
+		{[]float64{inf, inf}, inf},
+	} {
+		if got, err := stats.HarmonicMean(c.in); err != nil || got != c.want {
+			t.Errorf("HarmonicMean(%v) = %v, %v; want %v", c.in, got, err, c.want)
+		}
+	}
+	if got, err := stats.HarmonicMean([]float64{inf, math.NaN()}); err != nil || !math.IsNaN(got) {
+		t.Errorf("HarmonicMean(+Inf, NaN) = %v, %v; want NaN", got, err)
+	}
+}
+
 func TestHarmonicMean(t *testing.T) {
 	s1 := []float64{1, 2, 3, 4, 5}
 	s2 := []float64{10, -51.2, 8}

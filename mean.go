@@ -58,17 +58,22 @@ func HarmonicMean(input Float64Data) (float64, error) {
 		return math.NaN(), EmptyInputErr
 	}
 
-	// Get the sum of all the numbers reciprocals and return an
-	// error for values that cannot be included in harmonic mean
-	var p float64
+	scale := math.Inf(1)
 	for _, n := range input {
 		if n < 0 {
 			return math.NaN(), NegativeErr
 		} else if n == 0 {
 			return math.NaN(), ZeroErr
 		}
-		p += (1 / n)
+		scale = math.Min(scale, n)
 	}
-
-	return float64(l) / p, nil
+	if math.IsInf(scale, 1) {
+		return scale, nil
+	}
+	// Scaling by the smallest observation keeps every reciprocal in [0, 1].
+	var sum float64
+	for _, n := range input {
+		sum += scale / n
+	}
+	return scale / (sum / float64(l)), nil
 }
