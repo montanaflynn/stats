@@ -39,7 +39,7 @@ func WeightedMean(data, weights Float64Data) (float64, error) {
 	// even though the mean cannot. Weight half of each value by its share
 	// of the total instead, with the weights scaled down by a power of two
 	// at least the length so their sum stays finite.
-	if math.IsInf(mean, 0) || math.IsNaN(mean) {
+	if math.IsInf(totalWeight, 1) || math.IsInf(mean, 0) || math.IsNaN(mean) {
 		_, e := math.Frexp(float64(l))
 		total := 0.0
 		for _, w := range weights {
