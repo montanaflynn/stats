@@ -45,20 +45,43 @@ func WeightedMean(data, weights Float64Data) (float64, error) {
 		for _, w := range weights {
 			total += math.Ldexp(w, -e)
 		}
-		half, lo, hi := 0.0, math.Inf(1), math.Inf(-1)
-		for i := 0; i < l; i++ {
-			if weights[i] > 0 {
-				lo = math.Min(lo, data[i]/2)
-				hi = math.Max(hi, data[i]/2)
+		mean = shareMean(data, weights, e, total, -1)
+
+		// Halving drops the low bit of subnormal values, so when the mean
+		// is subnormal too, scale the values up as far as they can go
+		// without the sum overflowing instead.
+		if math.Abs(mean) < 0x1p-1022 {
+			peak := 0.0
+			for _, v := range data {
+				peak = math.Max(peak, math.Abs(v))
 			}
-			half += data[i] / 2 * (math.Ldexp(weights[i], -e) / total)
+			_, p := math.Frexp(peak)
+			k := 1023 - p
+			if k > 1023 {
+				k = 1023
+			}
+			mean = shareMean(data, weights, e, total, k)
 		}
-		// Rounding the shares can carry the sum just past the weighted
-		// values, and so past math.MaxFloat64 once doubled.
-		mean = 2 * math.Max(lo, math.Min(half, hi))
 	}
 
 	return mean, nil
+}
+
+// shareMean weights each value, scaled by 2^k, by its weight's share of
+// the total, where the weights are scaled by 2^-e, and scales the sum back.
+func shareMean(data, weights Float64Data, e int, total float64, k int) float64 {
+	scale := math.Ldexp(1, k)
+	sum, lo, hi := 0.0, math.Inf(1), math.Inf(-1)
+	for i := range data {
+		if weights[i] > 0 {
+			lo = math.Min(lo, data[i]*scale)
+			hi = math.Max(hi, data[i]*scale)
+		}
+		sum += data[i] * scale * (math.Ldexp(weights[i], -e) / total)
+	}
+	// Rounding the shares can carry the sum just past the weighted
+	// values, and so past math.MaxFloat64 once scaled back.
+	return math.Ldexp(math.Max(lo, math.Min(sum, hi)), -k)
 }
 
 // WeightedMean finds the weighted mean of the data using the given weights

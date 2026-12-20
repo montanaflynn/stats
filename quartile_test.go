@@ -153,3 +153,15 @@ func TestTrimean(t *testing.T) {
 		t.Errorf("Single element slice should have returned an error")
 	}
 }
+
+func BenchmarkQuartile(b *testing.B) {
+	for _, n := range []int{10, 1000} {
+		d := outlierBenchData(n)
+		b.Run(fmt.Sprintf("n=%d", n), func(b *testing.B) {
+			for i := 0; i < b.N; i++ {
+				q, _ := stats.Quartile(d)
+				benchmarkSink = q.Q1 + q.Q2 + q.Q3
+			}
+		})
+	}
+}
