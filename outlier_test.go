@@ -42,6 +42,15 @@ func TestQuartileOutliersSingleElement(t *testing.T) {
 	}
 }
 
+func TestQuartileOutliersNaN(t *testing.T) {
+	// A NaN makes every quartile, and so every fence, NaN. No value
+	// compares outside a NaN fence, so there are no outliers.
+	o, err := stats.QuartileOutliers([]float64{1, math.NaN(), 3, 4, 100})
+	if err != nil || o.Mild != nil || o.Extreme != nil {
+		t.Errorf("QuartileOutliers with NaN = %+v, %v; want no outliers and nil error", o, err)
+	}
+}
+
 // outlierBenchData is unsorted, with a mild and an extreme outlier every
 // 50 values.
 func outlierBenchData(n int) stats.Float64Data {
