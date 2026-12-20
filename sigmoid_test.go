@@ -2,6 +2,7 @@ package stats_test
 
 import (
 	"fmt"
+	"math"
 	"testing"
 
 	"github.com/montanaflynn/stats"
@@ -39,5 +40,21 @@ func TestSigmoid(t *testing.T) {
 	a = 0.9923132671908277
 	if sm[2] != a {
 		t.Errorf("%v != %v", sm[2], a)
+	}
+}
+
+func TestSigmoidNegativeTail(t *testing.T) {
+	got, err := stats.Sigmoid([]float64{-720, -735, math.Inf(-1)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// At these inputs sigmoid(x) rounds to exp(x), still a nonzero subnormal.
+	for i, want := range []float64{2.0322308024e-313, 6.217e-320} {
+		if math.Abs(got[i]-want) > math.SmallestNonzeroFloat64 {
+			t.Errorf("sigmoid[%d] = %g; want %g (within one ULP)", i, got[i], want)
+		}
+	}
+	if got[2] != 0 {
+		t.Errorf("sigmoid(-Inf) = %g; want 0", got[2])
 	}
 }
