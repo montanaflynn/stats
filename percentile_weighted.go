@@ -63,8 +63,8 @@ func PercentileWeighted(data, weights Float64Data, percent float64) (percentile 
 	// the wrong value. An infinite weight has no share of a finite total,
 	// so the percentile is undefined. Otherwise scale the weights down by
 	// a power of two above the length so their sum stays finite. Scaling
-	// is exact except for weights that become subnormal, which are too
-	// small next to the total to move the result.
+	// is exact except for weights that become subnormal, and those round
+	// away next to the total, as tiny weights do on the unscaled path.
 	if math.IsInf(totalWeight, 1) {
 		_, e := math.Frexp(float64(l))
 		totalWeight = 0
