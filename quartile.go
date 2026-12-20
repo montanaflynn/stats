@@ -12,12 +12,18 @@ type Quartiles struct {
 // Quartile returns the three quartile points from a slice of data.
 //
 // The input must contain at least two elements: Q1 and Q3 are the medians of
-// the lower and upper halves, which are empty for a single element.
+// the lower and upper halves, which are empty for a single element. If the
+// input contains a NaN every quartile is NaN.
 func Quartile(input Float64Data) (Quartiles, error) {
 
 	il := input.Len()
 	if il < 2 {
 		return Quartiles{}, EmptyInputErr
+	}
+
+	// Sorting places a NaN below every number, so it has no rank
+	if hasNaN(input) {
+		return Quartiles{math.NaN(), math.NaN(), math.NaN()}, nil
 	}
 
 	// Start by sorting a copy of the slice

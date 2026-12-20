@@ -32,6 +32,8 @@ func TestWeightedMeanOverflow(t *testing.T) {
 		{stats.Float64Data{-m, -m}, stats.Float64Data{1, 3}, -m},
 		// The total weight overflows
 		{stats.Float64Data{1, 3}, stats.Float64Data{m, m}, 2},
+		{stats.Float64Data{0.25, 0.5}, stats.Float64Data{m, m}, 0.375},
+		{stats.Float64Data{-0.25, -0.5}, stats.Float64Data{m, m}, -0.375},
 		{stats.Float64Data{1e308, -1e308, 1e308, 5}, stats.Float64Data{1, 2, 3, 4}, 2e307},
 		{stats.Float64Data{m, math.Inf(1)}, stats.Float64Data{1, 1}, math.Inf(1)},
 	} {
