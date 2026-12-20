@@ -127,7 +127,8 @@ func ManhattanDistance(dataPointX, dataPointY Float64Data) (distance float64, er
 //	            lambda = 2; it is euclidean distance. Lambda
 //	            reaching to infinite - distance would be chebysev
 //	            distance. A negative or NaN lambda returns
-//	            ErrBounds.
+//	            ErrBounds, and lambda = 0 returns ErrInfValue
+//	            since 1/lambda is infinite.
 //
 // Return:
 //
@@ -139,6 +140,9 @@ func MinkowskiDistance(dataPointX, dataPointY Float64Data, lambda float64) (dist
 	}
 	if math.IsNaN(lambda) || lambda < 0 {
 		return math.NaN(), ErrBounds
+	}
+	if lambda == 0 {
+		return math.NaN(), ErrInfValue
 	}
 	if math.IsInf(lambda, 1) {
 		// The limiting norm is the largest absolute coordinate difference.
@@ -158,7 +162,7 @@ func MinkowskiDistance(dataPointX, dataPointY Float64Data, lambda float64) (dist
 		// differences normal.
 		if distance < 0x1p-900 && lambda > 1 {
 			distance = scaledMinkowskiDistance(dataPointX, dataPointY, lambda)
-		} else if distance = math.Pow(distance, 1/lambda); math.IsInf(distance, 1) && lambda > 0 {
+		} else if distance = math.Pow(distance, 1/lambda); math.IsInf(distance, 1) {
 			distance = scaledMinkowskiDistance(dataPointX, dataPointY, lambda)
 		}
 	}

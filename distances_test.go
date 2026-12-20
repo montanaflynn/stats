@@ -353,3 +353,18 @@ func BenchmarkMinkowskiDistance(b *testing.B) {
 		}
 	}
 }
+
+func TestMinkowskiDistanceZeroOrder(t *testing.T) {
+	// 1/lambda is infinite, so every length returns ErrInfValue. A single
+	// coordinate used to return 1 whatever the points, even equal ones.
+	for _, test := range []struct{ x, y stats.Float64Data }{
+		{stats.Float64Data{5}, stats.Float64Data{2}},
+		{stats.Float64Data{2}, stats.Float64Data{2}},
+		{stats.Float64Data{1, 2}, stats.Float64Data{1, 2}},
+		{stats.Float64Data{1, 2}, stats.Float64Data{3, 2}},
+	} {
+		if d, err := stats.MinkowskiDistance(test.x, test.y, 0); err != stats.ErrInfValue || !math.IsNaN(d) {
+			t.Errorf("MinkowskiDistance(%v, %v, 0) = (%v, %v), want (NaN, ErrInfValue)", test.x, test.y, d, err)
+		}
+	}
+}
