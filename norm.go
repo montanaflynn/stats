@@ -259,7 +259,12 @@ func NormStats(loc float64, scale float64, moments string) []float64 {
 
 // NormEntropy is the differential entropy of the RV.
 func NormEntropy(loc float64, scale float64) float64 {
-	return math.Log(scale * math.Sqrt(2*math.Pi*math.E))
+	v := scale * math.Sqrt(2*math.Pi*math.E)
+	if v < smallestNormal {
+		// The subnormal product has lost digits, so take log(scale) apart.
+		return logSubnormal(scale) + 0.5*math.Log(2*math.Pi*math.E)
+	}
+	return math.Log(v)
 }
 
 // NormFit returns the maximum likelihood estimators for the Normal Distribution.

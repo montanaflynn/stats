@@ -589,3 +589,29 @@ func BenchmarkNormLogPdf(b *testing.B) {
 		})
 	}
 }
+
+// scipy.stats.norm.entropy, which matches mpmath, at subnormal scales. Once
+// scale*sqrt(2*pi*e) is subnormal it has lost digits, and amd64's math.Log is
+// wrong for it.
+func TestNormEntropySubnormalScale(t *testing.T) {
+	for _, c := range []struct{ scale, entropy float64 }{
+		{5e-309, -708.4704172895213},
+		{1e-310, -712.3824402949494},
+		{1e-320, -735.4083023577692},
+		{5e-324, -743.0211333881765},
+	} {
+		if got := stats.NormEntropy(0, c.scale); !veryclose(got, c.entropy) {
+			t.Errorf("NormEntropy(0, %v), got %v, want %v", c.scale, got, c.entropy)
+		}
+	}
+}
+
+func BenchmarkNormEntropy(b *testing.B) {
+	for _, scale := range []float64{1, 1e-300, 1e-320} {
+		b.Run(fmt.Sprintf("scale=%g", scale), func(b *testing.B) {
+			for i := 0; i < b.N; i++ {
+				benchmarkSink = stats.NormEntropy(0, scale)
+			}
+		})
+	}
+}
