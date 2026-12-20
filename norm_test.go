@@ -1,6 +1,7 @@
 package stats_test
 
 import (
+	"fmt"
 	"math"
 	"math/big"
 	"reflect"
@@ -521,5 +522,45 @@ func TestNcr(t *testing.T) {
 		if got := stats.Ncr(c[0], c[1]); got != math.MaxInt {
 			t.Errorf("Ncr(%d, %d) = %d, want %d", c[0], c[1], got, math.MaxInt)
 		}
+	}
+}
+
+// scipy.special.ndtri at subnormal p, which matches an mpmath bisection on
+// 0.5*erfc(-x/sqrt(2)) = p. Below p ≈ 7e-311 exp(x*x/2) overflows, and on
+// amd64 math.Log is wrong for every subnormal p.
+var normPpfSubnormalRef = []struct{ p, x float64 }{
+	{2.2250738585072009e-308, -37.5193793471445},
+	{1e-308, -37.54067492154594},
+	{1e-310, -37.663060331949524},
+	{7e-311, -37.6725226359137},
+	{5e-311, -37.68144680306125},
+	{1e-311, -37.72410435432074},
+	{1e-315, -37.967300351067365},
+	{1e-320, -38.26912534303265},
+	{1e-322, -38.38950220256574},
+	{5e-324, -38.467405617144344},
+}
+
+func TestNormPpfSubnormal(t *testing.T) {
+	for _, c := range normPpfSubnormalRef {
+		if got := stats.NormPpf(c.p, 0, 1); !veryclose(got, c.x) {
+			t.Errorf("NormPpf(%v), got %v, want %v", c.p, got, c.x)
+		}
+		if got := stats.NormIsf(c.p, 0, 1); !veryclose(got, -c.x) {
+			t.Errorf("NormIsf(%v), got %v, want %v", c.p, got, -c.x)
+		}
+		if got, want := stats.NormPpf(c.p, 100, 15), c.x*15+100; !veryclose(got, want) {
+			t.Errorf("NormPpf(%v, 100, 15), got %v, want %v", c.p, got, want)
+		}
+	}
+}
+
+func BenchmarkNormPpf(b *testing.B) {
+	for _, p := range []float64{1e-300, 1e-10, 0.01, 0.3, 0.5, 0.99, 1e-320} {
+		b.Run(fmt.Sprintf("p=%g", p), func(b *testing.B) {
+			for i := 0; i < b.N; i++ {
+				benchmarkSink = stats.NormPpf(p, 0, 1)
+			}
+		})
 	}
 }
