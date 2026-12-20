@@ -27,17 +27,11 @@ lines=$(
       prs[$1] = prs[$1] (prs[$1] ? ", " : "") "#" $3
       if (!($1 in seen)) { seen[$1] = 1; order[++n] = $1 }
     }
-    END {
-      for (i = 1; i <= n; i++) {
-        sep = (i == 1) ? "" : (i == n) ? (n > 2 ? ", and " : " and ") : ", "
-        printf "%s@%s (%s)", sep, order[i], prs[order[i]]
-      }
-      if (n) print ""
-    }'
+    END { for (i = 1; i <= n; i++) print "- @" order[i] " (" prs[order[i]] ")" }'
 )
 
 [ -n "$lines" ] || { echo "No outside contributors in $range" >&2; exit 0; }
-section=$(printf '## Thanks\n\nThanks to %s for contributing to this release.\n' "$lines")
+section=$(printf '## Thanks\n\n%s\n' "$lines")
 
 if [ "$apply" != "--apply" ]; then
   printf '%s\n' "$section"
