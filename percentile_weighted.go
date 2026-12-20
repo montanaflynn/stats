@@ -10,12 +10,14 @@ import (
 //
 // For a given percent p, it returns the smallest data value x such that
 // the cumulative weight of all values <= x is at least p% of the total
-// weight. This matches the behavior of Python's statsmodels
-// DescrStatsW.quantile.
+// weight. This is the "inverted_cdf" method of NumPy's percentile with
+// weights. Python's statsmodels DescrStatsW.quantile differs when the
+// cumulative weight lands exactly on the target: it averages that value
+// with the next one.
 //
 // The data and weights slices must be the same length. Weights must be
 // non-negative and at least one weight must be positive. The percent
-// parameter must be between 0 and 100 (exclusive). If the data or the
+// parameter must be in the range (0, 100]. If the data or the
 // weights contain a NaN the result is NaN.
 func PercentileWeighted(data, weights Float64Data, percent float64) (percentile float64, err error) {
 	l := data.Len()
