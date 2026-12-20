@@ -59,17 +59,25 @@ func PercentileWeighted(data, weights Float64Data, percent float64) (percentile 
 		return pairs[i].value < pairs[j].value
 	})
 
-	// Find the smallest value where cumulative weight >= target
+	// Find the smallest value with a positive weight where the cumulative
+	// weight reaches the target. A zero weight can only reach it when the
+	// target underflows to 0, and it has no share of the distribution.
 	target := (percent / 100) * totalWeight
 	cumWeight := 0.0
-	result := pairs[l-1].value
 	for i := 0; i < l; i++ {
 		cumWeight += pairs[i].weight
-		if cumWeight >= target {
-			result = pairs[i].value
-			break
+		if cumWeight >= target && pairs[i].weight > 0 {
+			return pairs[i].value, nil
 		}
 	}
 
-	return result, nil
+	// Summed in sorted order, the cumulative weight can round to just
+	// below a target taken from the total summed in input order. The
+	// target is then within rounding of the end, so return the largest
+	// value with a positive weight.
+	for i := l - 1; ; i-- {
+		if pairs[i].weight > 0 {
+			return pairs[i].value, nil
+		}
+	}
 }
