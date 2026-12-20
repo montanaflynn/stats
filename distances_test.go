@@ -270,3 +270,101 @@ func TestMinkowskiDistanceInfiniteOrder(t *testing.T) {
 		}
 	}
 }
+
+func TestMinkowskiDistanceLargeOrder(t *testing.T) {
+	// Expected values are from mpmath at 400 bits of precision.
+	for _, test := range []struct {
+		x, y   stats.Float64Data
+		lambda float64
+		want   float64
+	}{
+		// Every power underflowed to 0, so the distance was 0
+		{stats.Float64Data{1, -2}, stats.Float64Data{4, 3}, 1e4, 5},
+		{stats.Float64Data{1, -2}, stats.Float64Data{4, 3}, 1e6, 5},
+		{stats.Float64Data{1, -2}, stats.Float64Data{4, 3}, math.MaxFloat64, 5},
+		{stats.Float64Data{0, 0}, stats.Float64Data{4, 3}, 1075, 4},
+		{stats.Float64Data{0, 0}, stats.Float64Data{0.3, 0.50001}, 2000, 0.50001},
+		// The largest power was subnormal, so it kept only a few bits
+		{stats.Float64Data{0, 0}, stats.Float64Data{0.3, 0.50001}, 1070, 0.50001},
+		{stats.Float64Data{0, 0}, stats.Float64Data{0.3, 0.50001}, 1075, 0.50001},
+		{stats.Float64Data{1e-300, 2e-300}, stats.Float64Data{0, 0}, 1.05, 2.9108021627634008e-300},
+		{stats.Float64Data{1e-300, -3e-300}, stats.Float64Data{2e-300, 0}, 1.05, 3.895349597984539e-300},
+	} {
+		got, err := stats.MinkowskiDistance(test.x, test.y, test.lambda)
+		if err != nil || !close(got, test.want) {
+			t.Errorf("MinkowskiDistance(%v, %v, %g) = (%v, %v), want %v", test.x, test.y, test.lambda, got, err, test.want)
+		}
+	}
+}
+
+func TestMinkowskiDistanceLargeOrderExtremes(t *testing.T) {
+	m := math.MaxFloat64
+	if d, err := stats.MinkowskiDistance(stats.Float64Data{1, 2}, stats.Float64Data{1, 2}, 1e4); err != nil || d != 0 {
+		t.Errorf("MinkowskiDistance of equal points = (%v, %v), want 0", d, err)
+	}
+	for _, test := range []struct{ x, y stats.Float64Data }{
+		{stats.Float64Data{math.Inf(1), 2}, stats.Float64Data{1, 2}},
+		// The largest difference is 2*MaxFloat64, which overflows
+		{stats.Float64Data{m, 1}, stats.Float64Data{-m, 2}},
+	} {
+		if d, err := stats.MinkowskiDistance(test.x, test.y, 1e300); err != stats.ErrInfValue || !math.IsNaN(d) {
+			t.Errorf("MinkowskiDistance(%v, %v, 1e300) = (%v, %v), want (NaN, ErrInfValue)", test.x, test.y, d, err)
+		}
+	}
+	if d, err := stats.MinkowskiDistance(stats.Float64Data{math.NaN(), 2}, stats.Float64Data{1, 2}, 1e4); err != nil || !math.IsNaN(d) {
+		t.Errorf("MinkowskiDistance with NaN = (%v, %v), want (NaN, nil)", d, err)
+	}
+}
+
+func TestMinkowskiDistanceConvergesToChebyshev(t *testing.T) {
+	// The distance never grows with lambda, never drops below the Chebyshev
+	// distance, and reaches it for huge lambda.
+	for _, s := range []float64{1, 1e-300, 1e300} {
+		x := stats.Float64Data{1 * s, -2 * s, 0.5 * s, 3 * s}
+		y := stats.Float64Data{4 * s, 3 * s, -0.25 * s, 1 * s}
+		chebyshev, _ := stats.ChebyshevDistance(x, y)
+		prev := math.Inf(1)
+		for lambda := 1.0; lambda <= math.MaxFloat64; lambda *= 1.5 {
+			got, err := stats.MinkowskiDistance(x, y, lambda)
+			if err != nil || got > prev*(1+1e-15) || got < chebyshev*(1-1e-15) {
+				t.Fatalf("scale %g: MinkowskiDistance(lambda=%g) = (%v, %v), previous %v, Chebyshev %v", s, lambda, got, err, prev, chebyshev)
+			}
+			prev = got
+		}
+		if prev != chebyshev {
+			t.Errorf("scale %g: MinkowskiDistance(lambda near MaxFloat64) = %v, want Chebyshev %v", s, prev, chebyshev)
+		}
+	}
+}
+
+func BenchmarkMinkowskiDistance(b *testing.B) {
+	for _, c := range []struct {
+		lambda, scale float64
+	}{
+		{1, 1}, {2, 1}, {3, 1}, {10, 1}, {3, 1e200}, {3, 1e-200}, {1e4, 1},
+	} {
+		for _, n := range []int{10, 1000} {
+			x, y := euclideanTestData("sincos", n, c.scale)
+			b.Run(fmt.Sprintf("lambda=%g/scale=%g/n=%d", c.lambda, c.scale, n), func(b *testing.B) {
+				for i := 0; i < b.N; i++ {
+					benchmarkSink, _ = stats.MinkowskiDistance(x, y, c.lambda)
+				}
+			})
+		}
+	}
+}
+
+func TestMinkowskiDistanceZeroOrder(t *testing.T) {
+	// 1/lambda is infinite, so every length returns ErrInfValue. A single
+	// coordinate used to return 1 whatever the points, even equal ones.
+	for _, test := range []struct{ x, y stats.Float64Data }{
+		{stats.Float64Data{5}, stats.Float64Data{2}},
+		{stats.Float64Data{2}, stats.Float64Data{2}},
+		{stats.Float64Data{1, 2}, stats.Float64Data{1, 2}},
+		{stats.Float64Data{1, 2}, stats.Float64Data{3, 2}},
+	} {
+		if d, err := stats.MinkowskiDistance(test.x, test.y, 0); err != stats.ErrInfValue || !math.IsNaN(d) {
+			t.Errorf("MinkowskiDistance(%v, %v, 0) = (%v, %v), want (NaN, ErrInfValue)", test.x, test.y, d, err)
+		}
+	}
+}
