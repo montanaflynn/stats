@@ -1,6 +1,8 @@
 package stats_test
 
 import (
+	"fmt"
+	"math"
 	"testing"
 
 	"github.com/montanaflynn/stats"
@@ -37,5 +39,34 @@ func TestQuartileOutliersSingleElement(t *testing.T) {
 	_, err := stats.QuartileOutliers([]float64{1})
 	if err != stats.EmptyInputErr {
 		t.Errorf("Single element slice should have returned EmptyInputErr, got %v", err)
+	}
+}
+
+// outlierBenchData is unsorted, with a mild and an extreme outlier every
+// 50 values.
+func outlierBenchData(n int) stats.Float64Data {
+	d := make(stats.Float64Data, n)
+	for i := range d {
+		switch i % 50 {
+		case 7:
+			d[i] = 250
+		case 23:
+			d[i] = -1e4
+		default:
+			d[i] = math.Sin(float64(i)) * 100
+		}
+	}
+	return d
+}
+
+func BenchmarkQuartileOutliers(b *testing.B) {
+	for _, n := range []int{10, 1000} {
+		d := outlierBenchData(n)
+		b.Run(fmt.Sprintf("n=%d", n), func(b *testing.B) {
+			for i := 0; i < b.N; i++ {
+				o, _ := stats.QuartileOutliers(d)
+				benchmarkSink = float64(len(o.Mild) + len(o.Extreme))
+			}
+		})
 	}
 }
