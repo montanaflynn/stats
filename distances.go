@@ -140,7 +140,10 @@ func MinkowskiDistance(dataPointX, dataPointY Float64Data, lambda float64) (dist
 	if math.IsNaN(lambda) || lambda < 0 {
 		return math.NaN(), ErrBounds
 	}
-	if lambda == 2 {
+	if math.IsInf(lambda, 1) {
+		// The limiting norm is the largest absolute coordinate difference.
+		distance, _ = ChebyshevDistance(dataPointX, dataPointY)
+	} else if lambda == 2 {
 		// The same distance, without overflowing or underflowing the squares.
 		distance, _ = EuclideanDistance(dataPointX, dataPointY)
 	} else {
