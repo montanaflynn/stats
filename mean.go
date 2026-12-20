@@ -38,16 +38,45 @@ func GeometricMean(input Float64Data) (float64, error) {
 	// Get the sum of all the numbers natural logs and return an
 	// error for values that cannot be included in geometric mean
 	var p float64
+	min, max := input[0], input[0]
 	for _, n := range input {
 		if n < 0 {
 			return math.NaN(), NegativeErr
 		} else if n == 0 {
 			return math.NaN(), ZeroErr
 		}
-		p += math.Log(n)
+		if n < min {
+			min = n
+		}
+		if n > max {
+			max = n
+		}
+		if n < math.SmallestNonzeroFloat64*(1<<52) {
+			// Scale subnormals into the normal range before taking their logarithm.
+			p += math.Log(math.Ldexp(n, 52)) - 52*math.Ln2
+		} else {
+			p += math.Log(n)
+		}
 	}
 
-	return math.Exp(p / float64(l)), nil
+	logMean := p / float64(l)
+	var mean float64
+	if logMean > 700 {
+		// amd64's math.Exp overflows above about 709.44, short of the
+		// true limit of 709.78, so take the square root first.
+		h := math.Exp(logMean / 2)
+		mean = h * h
+	} else {
+		mean = math.Exp(logMean)
+	}
+	// Roundoff in log/exp can push the mean outside the sample's range.
+	if mean < min {
+		return min, nil
+	}
+	if mean > max {
+		return max, nil
+	}
+	return mean, nil
 }
 
 // HarmonicMean gets the harmonic mean for a slice of numbers
