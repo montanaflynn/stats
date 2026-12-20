@@ -126,10 +126,6 @@ package stats_test
 // // 	fmt.Println(gm)
 // // 	// Output: 15.999999999999991
 
-// // 	hm, _ := HarmonicMean([]float64{1, 2, 3, 4, 5})
-// // 	fmt.Println(hm)
-// // 	// Output: 2.18978102189781
-
 // // 	a, _ = Round(2.18978102189781, 3)
 // // 	fmt.Println(a)
 // // 	// Output: 2.189

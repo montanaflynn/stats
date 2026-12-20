@@ -1,11 +1,18 @@
 package stats_test
 
 import (
+	"fmt"
 	"math"
 	"testing"
 
 	"github.com/montanaflynn/stats"
 )
+
+func ExampleHarmonicMean() {
+	hm, _ := stats.HarmonicMean([]float64{1, 2, 3, 4, 5})
+	fmt.Println(hm)
+	// Output: 2.18978102189781
+}
 
 func TestMean(t *testing.T) {
 	for _, c := range []struct {
