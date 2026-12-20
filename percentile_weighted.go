@@ -57,6 +57,20 @@ func PercentileWeighted(data, weights Float64Data, percent float64) (percentile 
 		return math.NaN(), nil
 	}
 
+	// Finite weights near math.MaxFloat64 can add up past it, and an
+	// infinite target would pick the wrong value. Scale them down by a
+	// power of two above the length so their sum stays finite. Scaling
+	// is exact except for weights that become subnormal, and those round
+	// away next to the total, as tiny weights do on the unscaled path.
+	if math.IsInf(totalWeight, 1) {
+		_, e := math.Frexp(float64(l))
+		totalWeight = 0
+		for i := range pairs {
+			pairs[i].weight = math.Ldexp(pairs[i].weight, -e)
+			totalWeight += pairs[i].weight
+		}
+	}
+
 	sort.Slice(pairs, func(i, j int) bool {
 		return pairs[i].value < pairs[j].value
 	})
