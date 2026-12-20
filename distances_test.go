@@ -259,3 +259,14 @@ func TestMinkowskiDistanceExtremeScales(t *testing.T) {
 		t.Errorf("MinkowskiDistance of equal points = %v, %v; want 0", d, err)
 	}
 }
+
+func TestMinkowskiDistanceInfiniteOrder(t *testing.T) {
+	x := stats.Float64Data{1, -2}
+	for _, y := range []stats.Float64Data{x, {4, 3}, {1.25, -2.5}} {
+		want, _ := stats.ChebyshevDistance(x, y)
+		got, err := stats.MinkowskiDistance(x, y, math.Inf(1))
+		if err != nil || got != want {
+			t.Errorf("MinkowskiDistance(%v, %v, +Inf) = (%v, %v), want %v", x, y, got, err, want)
+		}
+	}
+}
