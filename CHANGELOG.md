@@ -16,6 +16,16 @@
 
 
 
+
+<a name="v0.16.1"></a>
+## [v0.16.1] - 2026-12-20
+### Fix
+- Correct ExponentialRegression fits at float64 extremes ([#183](https://github.com/montanaflynn/stats/issues/183))
+
+### CI
+- Add a Contributors section to release notes ([#186](https://github.com/montanaflynn/stats/issues/186))
+
+
 <a name="v0.16.0"></a>
 ## [v0.16.0] - 2026-12-20
 ### Fix
@@ -713,7 +723,8 @@
 - Merge pull request [#4](https://github.com/montanaflynn/stats/issues/4) from saromanov/sample
 
 
-[Unreleased]: https://github.com/montanaflynn/stats/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/montanaflynn/stats/compare/v0.16.1...HEAD
+[v0.16.1]: https://github.com/montanaflynn/stats/compare/v0.16.0...v0.16.1
 [v0.16.0]: https://github.com/montanaflynn/stats/compare/v0.15.0...v0.16.0
 [v0.15.0]: https://github.com/montanaflynn/stats/compare/v0.14.0...v0.15.0
 [v0.14.0]: https://github.com/montanaflynn/stats/compare/v0.13.0...v0.14.0
