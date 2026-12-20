@@ -1,12 +1,25 @@
 package stats_test
 
 import (
+	"fmt"
 	"math"
 	"reflect"
 	"testing"
 
 	"github.com/montanaflynn/stats"
 )
+
+func ExamplePercentile() {
+	p, _ := stats.Percentile([]float64{1, 2, 3, 4, 5}, 75)
+	fmt.Println(p)
+	// Output: 4
+}
+
+func ExamplePercentileNearestRank() {
+	p, _ := stats.PercentileNearestRank([]float64{35, 20, 15, 40, 50}, 75)
+	fmt.Println(p)
+	// Output: 40
+}
 
 func TestPercentile(t *testing.T) {
 	m, _ := stats.Percentile([]float64{43, 54, 56, 61, 62, 66}, 90)

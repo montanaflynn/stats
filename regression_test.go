@@ -66,6 +66,50 @@ func ExampleLinearRegression() {
 	// Output: [{1 2.4} {2 3.1} {3 3.8000000000000003}]
 }
 
+func ExampleExponentialRegression() {
+	data := []stats.Coordinate{
+		{1, 2.3},
+		{2, 3.3},
+		{3, 3.7},
+		{4, 4.3},
+		{5, 5.3},
+	}
+
+	r, _ := stats.ExponentialRegression(data)
+	for _, c := range r {
+		// The last digits depend on the CPU's floating point instructions
+		fmt.Printf("%v %.4f\n", c.X, c.Y)
+	}
+	// Output:
+	// 1 2.5150
+	// 2 3.0321
+	// 3 3.6555
+	// 4 4.4070
+	// 5 5.3130
+}
+
+func ExampleLogarithmicRegression() {
+	data := []stats.Coordinate{
+		{1, 2.3},
+		{2, 3.3},
+		{3, 3.7},
+		{4, 4.3},
+		{5, 5.3},
+	}
+
+	r, _ := stats.LogarithmicRegression(data)
+	for _, c := range r {
+		// The last digits depend on the CPU's floating point instructions
+		fmt.Printf("%v %.4f\n", c.X, c.Y)
+	}
+	// Output:
+	// 1 2.1521
+	// 2 3.3306
+	// 3 4.0199
+	// 4 4.5090
+	// 5 4.8884
+}
+
 func TestLinearRegression(t *testing.T) {
 	data := []stats.Coordinate{
 		{1, 2.3},
