@@ -15,7 +15,7 @@ import (
 //
 // The data and weights slices must be the same length. Weights must be
 // non-negative and at least one weight must be positive. The percent
-// parameter must be between 0 and 100 (exclusive). If the data or the
+// parameter must be in the range (0, 100]. If the data or the
 // weights contain a NaN the result is NaN.
 func PercentileWeighted(data, weights Float64Data, percent float64) (percentile float64, err error) {
 	l := data.Len()
