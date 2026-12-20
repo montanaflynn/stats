@@ -119,38 +119,28 @@ func NormPpf(p float64, loc float64, scale float64) (x float64) {
 		b4 = 6.680131188771972e+01
 		b5 = -1.328068155288572e+01
 
-		c1 = -7.784894002430293e-03
-		c2 = -3.223964580411365e-01
-		c3 = -2.400758277161838e+00
-		c4 = -2.549732539343734e+00
-		c5 = 4.374664141464968e+00
-		c6 = 2.938163982698783e+00
-
-		d1 = 7.784695709041462e-03
-		d2 = 3.224671290700398e-01
-		d3 = 2.445134137142996e+00
-		d4 = 3.754408661907416e+00
-
 		plow  = 0.02425
 		phigh = 1 - plow
 	)
 
-	if p < 0 || p > 1 {
-		return math.NaN()
-	} else if p == 0 {
-		return -math.Inf(0)
-	} else if p == 1 {
+	if p < normSmallestNormal {
+		if p < 0 {
+			return math.NaN()
+		} else if p == 0 {
+			return -math.Inf(0)
+		}
+		return normPpfSubnormal(p)*scale + loc
+	} else if p >= 1 {
+		if p > 1 {
+			return math.NaN()
+		}
 		return math.Inf(0)
 	}
 
 	if p < plow {
-		q := math.Sqrt(-2 * math.Log(p))
-		x = (((((c1*q+c2)*q+c3)*q+c4)*q+c5)*q + c6) /
-			((((d1*q+d2)*q+d3)*q+d4)*q + 1)
+		x = normPpfTail(math.Log(p))
 	} else if phigh < p {
-		q := math.Sqrt(-2 * math.Log(1-p))
-		x = -(((((c1*q+c2)*q+c3)*q+c4)*q+c5)*q + c6) /
-			((((d1*q+d2)*q+d3)*q+d4)*q + 1)
+		x = -normPpfTail(math.Log(1 - p))
 	} else {
 		q := p - 0.5
 		r := q * q
@@ -171,6 +161,38 @@ func NormPpf(p float64, loc float64, scale float64) (x float64) {
 	x = x - u/(1+x*u/2)
 
 	return x*scale + loc
+}
+
+// normPpfTail is Acklam's approximation to the standard normal quantile
+// below plow, given log(p).
+func normPpfTail(logp float64) float64 {
+	const (
+		c1 = -7.784894002430293e-03
+		c2 = -3.223964580411365e-01
+		c3 = -2.400758277161838e+00
+		c4 = -2.549732539343734e+00
+		c5 = 4.374664141464968e+00
+		c6 = 2.938163982698783e+00
+
+		d1 = 7.784695709041462e-03
+		d2 = 3.224671290700398e-01
+		d3 = 2.445134137142996e+00
+		d4 = 3.754408661907416e+00
+	)
+	q := math.Sqrt(-2 * logp)
+	return (((((c1*q+c2)*q+c3)*q+c4)*q+c5)*q + c6) /
+		((((d1*q+d2)*q+d3)*q+d4)*q + 1)
+}
+
+// normPpfSubnormal returns the standard normal quantile of a subnormal p.
+// There exp(x*x/2) in NormPpf's Halley step overflows and math.Log is wrong
+// on amd64, so log(p) is taken after scaling p into the normal range and the
+// estimate is refined by one Newton step on log(cdf(x)) = log(p) instead.
+func normPpfSubnormal(p float64) float64 {
+	logp := math.Log(p*0x1p52) - 52*math.Ln2
+	x := normPpfTail(logp)
+	logCdf := normLogTail(-x)
+	return x - (logCdf-logp)/math.Exp(NormLogPdf(x, 0, 1)-logCdf)
 }
 
 // NormIsf is the inverse survival function (inverse of sf).
