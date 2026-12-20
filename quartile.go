@@ -16,18 +16,31 @@ type Quartiles struct {
 // input contains a NaN every quartile is NaN.
 func Quartile(input Float64Data) (Quartiles, error) {
 
-	il := input.Len()
-	if il < 2 {
+	// Check before sorting, so these inputs return without a sort
+	if input.Len() < 2 {
 		return Quartiles{}, EmptyInputErr
 	}
-
-	// Sorting places a NaN below every number, so it has no rank
 	if hasNaN(input) {
 		return Quartiles{math.NaN(), math.NaN(), math.NaN()}, nil
 	}
 
-	// Start by sorting a copy of the slice
-	copy := sortedCopy(input)
+	return quartileOfSorted(sortedCopy(input))
+}
+
+// quartileOfSorted is Quartile for data already sorted by sort.Float64s,
+// so callers that need a sorted copy anyway sort only once.
+func quartileOfSorted(sorted Float64Data) (Quartiles, error) {
+
+	il := sorted.Len()
+	if il < 2 {
+		return Quartiles{}, EmptyInputErr
+	}
+
+	// Sorting places a NaN below every number, so it has no rank.
+	// sort.Float64s puts any NaN first, so checking one value is enough.
+	if math.IsNaN(sorted[0]) {
+		return Quartiles{math.NaN(), math.NaN(), math.NaN()}, nil
+	}
 
 	// Find the cutoff places depeding on if
 	// the input slice length is even or odd
@@ -41,14 +54,23 @@ func Quartile(input Float64Data) (Quartiles, error) {
 		c2 = c1 + 1
 	}
 
-	// Find the Medians with the cutoff points. Both halves have at least
-	// one element once il >= 2, so Median cannot fail here.
-	Q1, _ := Median(copy[:c1])
-	Q2, _ := Median(copy)
-	Q3, _ := Median(copy[c2:])
+	// Both halves have at least one element once il >= 2
+	Q1 := medianOfSorted(sorted[:c1])
+	Q2 := medianOfSorted(sorted)
+	Q3 := medianOfSorted(sorted[c2:])
 
 	return Quartiles{Q1, Q2, Q3}, nil
 
+}
+
+// medianOfSorted is Median for sorted, non-empty data without NaN.
+func medianOfSorted(sorted Float64Data) float64 {
+	l := len(sorted)
+	if l%2 == 0 {
+		m, _ := Mean(sorted[l/2-1 : l/2+1])
+		return m
+	}
+	return sorted[l/2]
 }
 
 // InterQuartileRange finds the range between Q1 and Q3
