@@ -46,6 +46,26 @@ func TestWeightedMeanOverflow(t *testing.T) {
 	}
 }
 
+func TestWeightedMeanOverflowSubnormal(t *testing.T) {
+	// The total weight overflows and the values are subnormal, so halving
+	// them would lose their low bits. Expected values are from mpmath.
+	m := math.MaxFloat64
+	for _, c := range []struct {
+		data, weights stats.Float64Data
+		out           float64
+	}{
+		{stats.Float64Data{5e-324, 1e-323}, stats.Float64Data{m, m}, 1e-323},
+		{stats.Float64Data{-5e-324, -1e-323}, stats.Float64Data{m, m}, -1e-323},
+		{stats.Float64Data{5e-324, 5e-324}, stats.Float64Data{m, m}, 5e-324},
+		{stats.Float64Data{5e-324, 1e-323, 2e-323}, stats.Float64Data{m, m, m}, 1e-323},
+		{stats.Float64Data{2.2250738585072014e-308, 5e-324}, stats.Float64Data{m, m}, 1.1125369292536007e-308},
+	} {
+		if got, err := stats.WeightedMean(c.data, c.weights); err != nil || got != c.out {
+			t.Errorf("WeightedMean(%v, %v) => %v, %v; want %v", c.data, c.weights, got, err, c.out)
+		}
+	}
+}
+
 func TestWeightedMeanUniformWeights(t *testing.T) {
 	// With uniform weights the weighted mean should equal the mean
 	data := stats.Float64Data{1.5, 3.6, 7.9, 4.2}
@@ -104,5 +124,31 @@ func TestFloat64DataWeightedMean(t *testing.T) {
 	}
 	if r != 1.6 {
 		t.Errorf("got %v, want 1.6", r)
+	}
+}
+
+func BenchmarkWeightedMean(b *testing.B) {
+	n := 1000
+	d, w := make(stats.Float64Data, n), make(stats.Float64Data, n)
+	huge, tiny := make(stats.Float64Data, n), make(stats.Float64Data, n)
+	for i := range d {
+		d[i] = math.Sin(float64(i)) * 100
+		w[i] = math.Cos(float64(i)) + 1
+		huge[i] = w[i] / 2 * math.MaxFloat64
+		tiny[i] = math.Abs(d[i]) * 5e-324
+	}
+	for _, bc := range []struct {
+		name          string
+		data, weights stats.Float64Data
+	}{
+		{"ordinary", d, w},
+		{"total-weight-overflows", d, huge},
+		{"subnormal-overflows", tiny, huge},
+	} {
+		b.Run(bc.name, func(b *testing.B) {
+			for i := 0; i < b.N; i++ {
+				benchmarkSink, _ = stats.WeightedMean(bc.data, bc.weights)
+			}
+		})
 	}
 }

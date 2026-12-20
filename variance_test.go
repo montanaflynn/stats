@@ -1,11 +1,24 @@
 package stats_test
 
 import (
+	"fmt"
 	"math"
 	"testing"
 
 	"github.com/montanaflynn/stats"
 )
+
+func ExamplePopulationVariance() {
+	v, _ := stats.PopulationVariance([]float64{1, 2, 3, 4, 5})
+	fmt.Println(v)
+	// Output: 2
+}
+
+func ExampleSampleVariance() {
+	v, _ := stats.SampleVariance([]float64{1, 2, 3, 4, 5})
+	fmt.Println(v)
+	// Output: 2.5
+}
 
 func TestVariance(t *testing.T) {
 	_, err := stats.Variance([]float64{1, 2, 3})

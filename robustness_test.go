@@ -139,7 +139,7 @@ func robustCases() []robustCase {
 }
 
 // safeCall runs c and converts a panic into an error-like report.
-func safeCall(c robustCase, a, b stats.Float64Data) (out []float64, err error, panicked interface{}) {
+func safeCall(c robustCase, a, b stats.Float64Data) (out []float64, panicked interface{}, err error) {
 	defer func() { panicked = recover() }()
 	out, err = c.call(append(stats.Float64Data(nil), a...), append(stats.Float64Data(nil), b...))
 	return
@@ -175,7 +175,7 @@ func inputs() map[string][2]stats.Float64Data {
 func TestNoPanics(t *testing.T) {
 	for _, c := range robustCases() {
 		for name, in := range inputs() {
-			if _, _, p := safeCall(c, in[0], in[1]); p != nil {
+			if _, p, _ := safeCall(c, in[0], in[1]); p != nil {
 				t.Errorf("%s(%s) panicked: %v", c.name, name, p)
 			}
 		}
@@ -244,7 +244,7 @@ func TestFiniteInputNoSilentNaN(t *testing.T) {
 		}
 		for _, name := range finite {
 			in := all[name]
-			out, err, p := safeCall(c, in[0], in[1])
+			out, p, err := safeCall(c, in[0], in[1])
 			if p == nil && err == nil && hasNaN(out) {
 				key := c.name + "(" + name + ")"
 				known.failf(key, "%s = %v with nil error", key, out)
@@ -263,7 +263,7 @@ func TestNaNInputPropagates(t *testing.T) {
 		if c.name == "Mode" {
 			continue
 		}
-		out, err, p := safeCall(c, in[0], in[1])
+		out, p, err := safeCall(c, in[0], in[1])
 		if p == nil && err == nil && !hasNaN(out) {
 			t.Errorf("%s(%v) = %v with nil error", c.name, in[0], out)
 		}

@@ -1,11 +1,18 @@
 package stats_test
 
 import (
+	"fmt"
 	"math"
 	"testing"
 
 	"github.com/montanaflynn/stats"
 )
+
+func ExampleHarmonicMean() {
+	hm, _ := stats.HarmonicMean([]float64{1, 2, 3, 4, 5})
+	fmt.Println(hm)
+	// Output: 2.18978102189781
+}
 
 func TestMean(t *testing.T) {
 	for _, c := range []struct {
@@ -25,6 +32,18 @@ func TestMean(t *testing.T) {
 	if err == nil {
 		t.Errorf("Empty slice should have returned an error")
 	}
+}
+
+func ExampleMean() {
+	a, _ := stats.Mean([]float64{1, 2, 3, 4, 5})
+	fmt.Println(a)
+	// Output: 3
+}
+
+func ExampleGeometricMean() {
+	gm, _ := stats.GeometricMean([]float64{10, 51.2, 8})
+	fmt.Println(gm)
+	// Output: 16.000000000000007
 }
 
 func TestMeanOverflow(t *testing.T) {
