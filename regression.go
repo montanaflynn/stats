@@ -74,14 +74,57 @@ func ExponentialRegression(s Series) (regressions Series, err error) {
 		sumDeltaXY += (s[i].X - referenceX) * s[i].Y
 		sumYLogY += s[i].Y * logY[i]
 	}
+
+	// Each point is weighted by its Y value, and only the ratios of the
+	// weights matter. Huge weights can overflow the sums above, and tiny
+	// ones lose precision in them once the products go subnormal. In those
+	// cases scale the weights by a power of two, which is exact, so that
+	// the largest weight times the squared X range is about 2^960, and sum
+	// again. The logs are summed relative to the largest Y, so identical Y
+	// values give back exactly its log.
+	scale, logOffset := 1.0, 0.0
+	if sumY > 0x1p960 || sumY < 0x1p-960 {
+		largest, minX, maxX := 0, s[0].X, s[0].X
+		for i, coordinate := range s {
+			if coordinate.Y > s[largest].Y {
+				largest = i
+			}
+			if coordinate.X < minX {
+				minX = coordinate.X
+			}
+			if coordinate.X > maxX {
+				maxX = coordinate.X
+			}
+		}
+		shift := 960
+		if _, e := math.Frexp(maxX - minX); e > 0 {
+			shift -= 2 * e
+		}
+		_, e := math.Frexp(s[largest].Y)
+		if shift -= e; shift > 1023 {
+			// 2^1023 is the largest power of two, and enough to bring
+			// even the smallest subnormal weight into the normal range.
+			shift = 1023
+		}
+		scale = math.Ldexp(1, shift)
+		logOffset = logY[largest]
+		sumY, sumDeltaXY, sumYLogY = 0, 0, 0
+		for i, coordinate := range s {
+			w := coordinate.Y * scale
+			sumY += w
+			sumDeltaXY += (coordinate.X - referenceX) * w
+			sumYLogY += w * (logY[i] - logOffset)
+		}
+	}
 	meanDeltaX := sumDeltaXY / sumY
-	meanLogY := sumYLogY / sumY
+	meanLogY := sumYLogY/sumY + logOffset
 
 	var covariance, variance float64
 	for i, coordinate := range s {
+		w := coordinate.Y * scale
 		dx := coordinate.X - referenceX - meanDeltaX
-		covariance += coordinate.Y * dx * (logY[i] - meanLogY)
-		variance += coordinate.Y * dx * dx
+		covariance += w * dx * (logY[i] - meanLogY)
+		variance += w * dx * dx
 	}
 	if variance == 0 {
 		return nil, ErrBounds
@@ -89,10 +132,13 @@ func ExponentialRegression(s Series) (regressions Series, err error) {
 	b := covariance / variance
 
 	for j := 0; j < len(s); j++ {
-		regressions = append(regressions, Coordinate{
-			X: s[j].X,
-			Y: math.Exp(meanLogY + b*(s[j].X-referenceX-meanDeltaX)),
-		})
+		var fit float64
+		if logFit := meanLogY + b*(s[j].X-referenceX-meanDeltaX); logFit > 700 {
+			fit = expLarge(logFit)
+		} else {
+			fit = math.Exp(logFit)
+		}
+		regressions = append(regressions, Coordinate{X: s[j].X, Y: fit})
 	}
 
 	return regressions, nil

@@ -269,6 +269,60 @@ func TestRegressionsWithSubnormalValues(t *testing.T) {
 	})
 }
 
+// Expected fits for huge and tiny Y values come from mpmath at 50 digits.
+// For huge Y the weighted sums used to overflow, which returned NaN with a
+// nil error. For tiny Y the products in them went subnormal and lost
+// precision, which moved the fit by several percent.
+func TestExponentialRegressionWithExtremeValues(t *testing.T) {
+	for _, tt := range []struct {
+		name     string
+		data     stats.Series
+		expected []float64
+	}{
+		{"near MaxFloat64", stats.Series{{1, 1e308}, {2, 1.3e308}, {3, 1.7e308}},
+			[]float64{9.9873616440578127e+307, 1.3025317318761563e+308, 1.6987358353581997e+308}},
+		{"near MaxFloat64 with large X offset", stats.Series{{1e9, 1e308}, {1e9 + 1, 1.3e308}, {1e9 + 2, 1.7e308}},
+			[]float64{9.9873616440578127e+307, 1.3025317318761563e+308, 1.6987358353581997e+308}},
+		{"Y times log Y overflows", stats.Series{{1, 1e306}, {2, 2e306}, {3, 3e306}},
+			[]float64{1.090138357569351e+306, 1.8346295092848034e+306, 3.0875580268942819e+306}},
+		{"near MaxFloat64 in reverse order", stats.Series{{3, 1.7e308}, {2, 1.3e308}, {1, 1e308}},
+			[]float64{1.6987358353581997e+308, 1.3025317318761563e+308, 9.9873616440578127e+307}},
+		{"sum above scaling threshold", stats.Series{{0, 5e288}, {0.25, 6e288}, {0.5, 7e288}},
+			[]float64{5.0279831285812864e+288, 5.9444485342444268e+288, 7.0279608090593132e+288}},
+		{"all MaxFloat64", stats.Series{{1, math.MaxFloat64}, {2, math.MaxFloat64}, {3, math.MaxFloat64}},
+			[]float64{math.MaxFloat64, math.MaxFloat64, math.MaxFloat64}},
+		{"huge Y and wide X range", stats.Series{{0, 1e300}, {1e10, 2e300}, {2e10, 3e300}},
+			[]float64{1.090138357569351e+300, 1.8346295092848034e+300, 3.0875580268942819e+300}},
+		{"tiny Y", stats.Series{{1, 1e-300}, {2, 2e-300}, {3, 4e-300}},
+			[]float64{1e-300, 2e-300, 4e-300}},
+		// numpy's polyfit agrees to 6 digits: 6.581646e-317, 6.077506789056451e-298.
+		{"subnormal Y around a normal Y", stats.Series{{1, 2e-323}, {2, 2e-307}, {3, 5e-324}},
+			[]float64{6.5815894093073104e-317, 1.9999999999999939e-307, 6.0775593116510769e-298}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			assertRegressionYRelative(t, stats.ExponentialRegression, tt.data, tt.expected, 1e-12)
+		})
+	}
+}
+
+// When the fitted value itself is above MaxFloat64 it overflows to +Inf,
+// as math.Exp and numpy's exp do. mpmath: 1.1658907810535174e308,
+// 1.5079084186777884e308, 1.9502579796237155e308.
+func TestExponentialRegressionFitAboveMaxFloat64(t *testing.T) {
+	r, err := stats.ExponentialRegression(stats.Series{{1, 1e308}, {2, 1.79e308}, {3, 1.79e308}})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	for i, want := range []float64{1.1658907810535174e308, 1.5079084186777884e308} {
+		if math.Abs(r[i].Y-want) > 1e-12*want {
+			t.Errorf("result[%d].Y = %v, expected %v", i, r[i].Y, want)
+		}
+	}
+	if !math.IsInf(r[2].Y, 1) {
+		t.Errorf("result[2].Y = %v, expected +Inf", r[2].Y)
+	}
+}
+
 func BenchmarkExponentialRegression(b *testing.B) {
 	benchmarkRegression(b, stats.ExponentialRegression)
 }

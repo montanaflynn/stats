@@ -61,10 +61,7 @@ func GeometricMean(input Float64Data) (float64, error) {
 	logMean := p / float64(l)
 	var mean float64
 	if logMean > 700 {
-		// amd64's math.Exp overflows above about 709.44, short of the
-		// true limit of 709.78, so take the square root first.
-		h := math.Exp(logMean / 2)
-		mean = h * h
+		mean = expLarge(logMean)
 	} else {
 		mean = math.Exp(logMean)
 	}
