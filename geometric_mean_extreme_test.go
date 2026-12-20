@@ -23,6 +23,11 @@ func TestGeometricMeanExtremeBounds(t *testing.T) {
 		{"unequal subnormal values", Float64Data{math.SmallestNonzeroFloat64, 16 * math.SmallestNonzeroFloat64}, 4 * math.SmallestNonzeroFloat64, 4 * math.SmallestNonzeroFloat64},
 		{"largest value", Float64Data{large}, large, large},
 		{"adjacent large values", adjacent, below, large},
+		// mpmath: 1.3038404810405298e308. On amd64 math.Exp overflows
+		// here, and clamping that to the max would return 1.7e308.
+		{"spread large values", Float64Data{1e308, 1.7e308}, 1.3038404810405298e308 * (1 - 1e-12), 1.3038404810405298e308 * (1 + 1e-12)},
+		// log/exp roundoff gives 2.9999999999999996 before clamping.
+		{"single value", Float64Data{3}, 3, 3},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			got, err := GeometricMean(tt.data)

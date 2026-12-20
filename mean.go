@@ -59,7 +59,16 @@ func GeometricMean(input Float64Data) (float64, error) {
 		}
 	}
 
-	mean := math.Exp(p / float64(l))
+	logMean := p / float64(l)
+	var mean float64
+	if logMean > 700 {
+		// amd64's math.Exp overflows above about 709.44, short of the
+		// true limit of 709.78, so take the square root first.
+		h := math.Exp(logMean / 2)
+		mean = h * h
+	} else {
+		mean = math.Exp(logMean)
+	}
 	// Roundoff in log/exp can push the mean outside the sample's range.
 	if mean < min {
 		return min, nil
