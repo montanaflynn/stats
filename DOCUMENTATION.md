@@ -1038,7 +1038,8 @@ DescrStatsW.quantile.
 
 The data and weights slices must be the same length. Weights must be
 non-negative and at least one weight must be positive. The percent
-parameter must be between 0 and 100 (exclusive).
+parameter must be between 0 and 100 (exclusive). If the data or the
+weights contain a NaN the result is NaN.
 
 
 
@@ -2247,7 +2248,8 @@ func Quartile(input Float64Data) (Quartiles, error)
 Quartile returns the three quartile points from a slice of data.
 
 The input must contain at least two elements: Q1 and Q3 are the medians of
-the lower and upper halves, which are empty for a single element.
+the lower and upper halves, which are empty for a single element. If the
+input contains a NaN every quartile is NaN.
 
 
 
