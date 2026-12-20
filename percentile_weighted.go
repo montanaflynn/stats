@@ -10,12 +10,14 @@ import (
 //
 // For a given percent p, it returns the smallest data value x such that
 // the cumulative weight of all values <= x is at least p% of the total
-// weight. This matches the behavior of Python's statsmodels
-// DescrStatsW.quantile.
+// weight. This is the "inverted_cdf" method of NumPy's percentile with
+// weights. Python's statsmodels DescrStatsW.quantile differs when the
+// cumulative weight lands exactly on the target: it averages that value
+// with the next one.
 //
 // The data and weights slices must be the same length. Weights must be
 // non-negative and at least one weight must be positive. The percent
-// parameter must be between 0 and 100 (exclusive). If the data or the
+// parameter must be in the range (0, 100]. If the data or the
 // weights contain a NaN the result is NaN.
 func PercentileWeighted(data, weights Float64Data, percent float64) (percentile float64, err error) {
 	l := data.Len()
@@ -55,21 +57,43 @@ func PercentileWeighted(data, weights Float64Data, percent float64) (percentile 
 		return math.NaN(), nil
 	}
 
+	// Finite weights near math.MaxFloat64 can add up past it, and an
+	// infinite target would pick the wrong value. Scale them down by a
+	// power of two above the length so their sum stays finite. Scaling
+	// is exact except for weights that become subnormal, and those round
+	// away next to the total, as tiny weights do on the unscaled path.
+	if math.IsInf(totalWeight, 1) {
+		_, e := math.Frexp(float64(l))
+		totalWeight = 0
+		for i := range pairs {
+			pairs[i].weight = math.Ldexp(pairs[i].weight, -e)
+			totalWeight += pairs[i].weight
+		}
+	}
+
 	sort.Slice(pairs, func(i, j int) bool {
 		return pairs[i].value < pairs[j].value
 	})
 
-	// Find the smallest value where cumulative weight >= target
+	// Find the smallest value with a positive weight where the cumulative
+	// weight reaches the target. A zero weight can only reach it when the
+	// target underflows to 0, and it has no share of the distribution.
 	target := (percent / 100) * totalWeight
 	cumWeight := 0.0
-	result := pairs[l-1].value
 	for i := 0; i < l; i++ {
 		cumWeight += pairs[i].weight
-		if cumWeight >= target {
-			result = pairs[i].value
-			break
+		if cumWeight >= target && pairs[i].weight > 0 {
+			return pairs[i].value, nil
 		}
 	}
 
-	return result, nil
+	// Summed in sorted order, the cumulative weight can round to just
+	// below a target taken from the total summed in input order. The
+	// target is then within rounding of the end, so return the largest
+	// value with a positive weight.
+	for i := l - 1; ; i-- {
+		if pairs[i].weight > 0 {
+			return pairs[i].value, nil
+		}
+	}
 }

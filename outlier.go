@@ -16,7 +16,7 @@ func QuartileOutliers(input Float64Data) (Outliers, error) {
 	copy := sortedCopy(input)
 
 	// Calculate the quartiles and interquartile range
-	qs, err := Quartile(copy)
+	qs, err := quartileOfSorted(copy)
 	if err != nil {
 		return Outliers{}, err
 	}

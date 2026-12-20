@@ -51,9 +51,8 @@ func GeometricMean(input Float64Data) (float64, error) {
 		if n > max {
 			max = n
 		}
-		if n < math.SmallestNonzeroFloat64*(1<<52) {
-			// Scale subnormals into the normal range before taking their logarithm.
-			p += math.Log(math.Ldexp(n, 52)) - 52*math.Ln2
+		if n < smallestNormal {
+			p += logSubnormal(n)
 		} else {
 			p += math.Log(n)
 		}

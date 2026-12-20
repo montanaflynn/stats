@@ -57,24 +57,30 @@ func ExponentialRegression(s Series) (regressions Series, err error) {
 		return nil, EmptyInputErr
 	}
 
+	logY := make([]float64, len(s))
 	var sumY, sumDeltaXY, sumYLogY float64
 	referenceX := s[0].X
 
 	for i := 0; i < len(s); i++ {
-		if s[i].Y <= 0 {
-			return nil, ErrYCoord
+		if s[i].Y < smallestNormal {
+			if s[i].Y <= 0 {
+				return nil, ErrYCoord
+			}
+			logY[i] = logSubnormal(s[i].Y)
+		} else {
+			logY[i] = math.Log(s[i].Y)
 		}
 		sumY += s[i].Y
 		sumDeltaXY += (s[i].X - referenceX) * s[i].Y
-		sumYLogY += s[i].Y * math.Log(s[i].Y)
+		sumYLogY += s[i].Y * logY[i]
 	}
 	meanDeltaX := sumDeltaXY / sumY
 	meanLogY := sumYLogY / sumY
 
 	var covariance, variance float64
-	for _, coordinate := range s {
+	for i, coordinate := range s {
 		dx := coordinate.X - referenceX - meanDeltaX
-		covariance += coordinate.Y * dx * (math.Log(coordinate.Y) - meanLogY)
+		covariance += coordinate.Y * dx * (logY[i] - meanLogY)
 		variance += coordinate.Y * dx * dx
 	}
 	if variance == 0 {
@@ -107,14 +113,32 @@ func LogarithmicRegression(s Series) (regressions Series, err error) {
 	logX := make([]float64, len(s))
 	referenceLogX := math.Log(s[0].X)
 	var sumDeltaLogX, sumY float64
+	var subnormal bool
 
 	for i := 0; i < len(s); i++ {
-		if s[i].X <= 0 {
-			return nil, ErrBounds
+		if s[i].X < smallestNormal {
+			if s[i].X <= 0 {
+				return nil, ErrBounds
+			}
+			subnormal = true
 		}
 		logX[i] = math.Log(s[i].X)
 		sumDeltaLogX += logX[i] - referenceLogX
 		sumY += s[i].Y
+	}
+	if subnormal {
+		// Redo the logarithms of subnormals, which math.Log gets wrong on
+		// amd64, out of the loop above so that it stays fast.
+		for i := range logX {
+			if s[i].X < smallestNormal {
+				logX[i] = logSubnormal(s[i].X)
+			}
+		}
+		referenceLogX = logX[0]
+		sumDeltaLogX = 0
+		for _, l := range logX {
+			sumDeltaLogX += l - referenceLogX
+		}
 	}
 	meanDeltaLogX := sumDeltaLogX / float64(len(s))
 	meanY := sumY / float64(len(s))

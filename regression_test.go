@@ -30,6 +30,30 @@ func assertRegressionY(
 	}
 }
 
+// assertRegressionYRelative is assertRegressionY with a tolerance relative
+// to each expected value, for fits whose values span many magnitudes.
+func assertRegressionYRelative(
+	t *testing.T,
+	regression func(stats.Series) (stats.Series, error),
+	data stats.Series,
+	expected []float64,
+	tolerance float64,
+) {
+	t.Helper()
+	result, err := regression(data)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(result) != len(expected) {
+		t.Fatalf("got %d results, expected %d", len(result), len(expected))
+	}
+	for i, coordinate := range result {
+		if math.IsNaN(coordinate.Y) || math.IsInf(coordinate.Y, 0) || math.Abs(coordinate.Y-expected[i]) > tolerance*math.Abs(expected[i]) {
+			t.Errorf("result[%d].Y = %v, expected %v", i, coordinate.Y, expected[i])
+		}
+	}
+}
+
 func ExampleLinearRegression() {
 	data := []stats.Coordinate{
 		{1, 2.3},
@@ -208,6 +232,64 @@ func TestRegressionsRejectInvalidDomains(t *testing.T) {
 			}
 			if regressions != nil {
 				t.Fatalf("expected no regressions, got %v", regressions)
+			}
+		})
+	}
+}
+
+// Expected fits for subnormal inputs come from mpmath at 50 digits.
+// amd64's math.Log returned about -709.09 for every subnormal, which
+// flattened the exponential fit to 1.1125e-308 at every point.
+func TestRegressionsWithSubnormalValues(t *testing.T) {
+	t.Run("exponential subnormal y", func(t *testing.T) {
+		data := stats.Series{{1, 5e-324}, {2, 1e-320}, {3, 1e-317}}
+		// Subnormals are spaced 5e-324 apart, so allow two steps.
+		assertRegressionY(t, stats.ExponentialRegression, data,
+			[]float64{9.9858749555654816e-324, 9.9929378717825658e-321, 1.0000005783534414e-317}, 1e-323)
+	})
+	t.Run("exponential subnormal and normal y", func(t *testing.T) {
+		data := stats.Series{{1, 1e-310}, {2, 1e-300}, {3, 1e-290}}
+		assertRegressionYRelative(t, stats.ExponentialRegression, data,
+			[]float64{1e-310, 1e-300, 1e-290}, 1e-12)
+	})
+	t.Run("logarithmic subnormal x", func(t *testing.T) {
+		data := stats.Series{{5e-324, 1}, {1e-320, 2}, {1e-317, 3}}
+		assertRegressionY(t, stats.LogarithmicRegression, data,
+			[]float64{0.98461260808640305, 2.0323453496296614, 2.9830420422839356}, 1e-12)
+	})
+	t.Run("logarithmic subnormal and normal x", func(t *testing.T) {
+		data := stats.Series{{1e-310, 1}, {1e-300, 2}, {1, 3}}
+		assertRegressionY(t, stats.LogarithmicRegression, data,
+			[]float64{1.4672395273899033, 1.5171858216970999, 3.0155746509129968}, 1e-12)
+	})
+	t.Run("logarithmic normal x before subnormal x", func(t *testing.T) {
+		data := stats.Series{{1, 3}, {1e-300, 2}, {1e-310, 1}}
+		assertRegressionY(t, stats.LogarithmicRegression, data,
+			[]float64{3.0155746509129968, 1.5171858216970999, 1.4672395273899033}, 1e-12)
+	})
+}
+
+func BenchmarkExponentialRegression(b *testing.B) {
+	benchmarkRegression(b, stats.ExponentialRegression)
+}
+
+func BenchmarkLogarithmicRegression(b *testing.B) {
+	benchmarkRegression(b, stats.LogarithmicRegression)
+}
+
+func benchmarkRegression(b *testing.B, regression func(stats.Series) (stats.Series, error)) {
+	for _, bc := range []struct {
+		name string
+		n    int
+	}{{"n=10", 10}, {"n=1000", 1000}} {
+		s := make(stats.Series, bc.n)
+		for i := range s {
+			s[i] = stats.Coordinate{X: float64(i + 1), Y: math.Exp(float64(i)/100) + math.Sin(float64(i))/10}
+		}
+		b.Run(bc.name, func(b *testing.B) {
+			for i := 0; i < b.N; i++ {
+				r, _ := regression(s)
+				benchmarkSink = r[len(r)-1].Y
 			}
 		})
 	}
