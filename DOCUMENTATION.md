@@ -245,16 +245,28 @@ MIT License Copyright (c) 2014-2026 Montana Flynn (<a href="https://montanaflynn
 * [Diff](#example_Diff)
 * [EWMA](#example_EWMA)
 * [Entropy](#example_Entropy)
+* [EuclideanDistance](#example_EuclideanDistance)
 * [ExpGeom](#example_ExpGeom)
+* [ExponentialRegression](#example_ExponentialRegression)
+* [GeometricMean](#example_GeometricMean)
+* [HarmonicMean](#example_HarmonicMean)
 * [Histogram](#example_Histogram)
+* [InterQuartileRange](#example_InterQuartileRange)
 * [Interp](#example_Interp)
 * [KendallTau](#example_KendallTau)
 * [Kurtosis](#example_Kurtosis)
 * [LinearRegression](#example_LinearRegression)
 * [LoadRawData](#example_LoadRawData)
+* [LogarithmicRegression](#example_LogarithmicRegression)
+* [ManhattanDistance](#example_ManhattanDistance)
 * [Max](#example_Max)
+* [Mean](#example_Mean)
 * [Median](#example_Median)
+* [MedianAbsoluteDeviationPopulation](#example_MedianAbsoluteDeviationPopulation)
+* [Midhinge](#example_Midhinge)
 * [Min](#example_Min)
+* [MinkowskiDistance](#example_MinkowskiDistance)
+* [Mode](#example_Mode)
 * [MovingAverage](#example_MovingAverage)
 * [MovingMax](#example_MovingMax)
 * [MovingMedian](#example_MovingMedian)
@@ -262,27 +274,37 @@ MIT License Copyright (c) 2014-2026 Montana Flynn (<a href="https://montanaflynn
 * [MovingStdDev](#example_MovingStdDev)
 * [MovingSum](#example_MovingSum)
 * [PercentChange](#example_PercentChange)
+* [Percentile](#example_Percentile)
+* [PercentileNearestRank](#example_PercentileNearestRank)
 * [PercentileOfScore](#example_PercentileOfScore)
+* [PopulationVariance](#example_PopulationVariance)
 * [ProbGeom](#example_ProbGeom)
 * [Product](#example_Product)
+* [Quartile](#example_Quartile)
+* [QuartileOutliers](#example_QuartileOutliers)
 * [RMS](#example_RMS)
 * [Range](#example_Range)
 * [Rank](#example_Rank)
 * [Rescale](#example_Rescale)
 * [Round](#example_Round)
 * [SEM](#example_SEM)
+* [Sample](#example_Sample)
 * [SampleKurtosis](#example_SampleKurtosis)
+* [SampleVariance](#example_SampleVariance)
 * [Sigmoid](#example_Sigmoid)
 * [SoftMax](#example_SoftMax)
 * [Spearman](#example_Spearman)
+* [StandardDeviationPopulation](#example_StandardDeviationPopulation)
+* [StandardDeviationSample](#example_StandardDeviationSample)
 * [Sum](#example_Sum)
+* [Trimean](#example_Trimean)
 * [TrimmedMean](#example_TrimmedMean)
 * [VarGeom](#example_VarGeom)
 * [Winsorize](#example_Winsorize)
 * [ZScore](#example_ZScore)
 
 #### <a name="pkg-files">Package files</a>
-[clip.go](/src/github.com/montanaflynn/stats/clip.go) [coefficient_of_variation.go](/src/github.com/montanaflynn/stats/coefficient_of_variation.go) [correlation.go](/src/github.com/montanaflynn/stats/correlation.go) [cumulative.go](/src/github.com/montanaflynn/stats/cumulative.go) [cumulative_sum.go](/src/github.com/montanaflynn/stats/cumulative_sum.go) [data.go](/src/github.com/montanaflynn/stats/data.go) [describe.go](/src/github.com/montanaflynn/stats/describe.go) [deviation.go](/src/github.com/montanaflynn/stats/deviation.go) [diff.go](/src/github.com/montanaflynn/stats/diff.go) [distances.go](/src/github.com/montanaflynn/stats/distances.go) [doc.go](/src/github.com/montanaflynn/stats/doc.go) [entropy.go](/src/github.com/montanaflynn/stats/entropy.go) [errors.go](/src/github.com/montanaflynn/stats/errors.go) [ewma.go](/src/github.com/montanaflynn/stats/ewma.go) [extremes.go](/src/github.com/montanaflynn/stats/extremes.go) [geometric_distribution.go](/src/github.com/montanaflynn/stats/geometric_distribution.go) [histogram.go](/src/github.com/montanaflynn/stats/histogram.go) [interp.go](/src/github.com/montanaflynn/stats/interp.go) [kendall.go](/src/github.com/montanaflynn/stats/kendall.go) [kurtosis.go](/src/github.com/montanaflynn/stats/kurtosis.go) [legacy.go](/src/github.com/montanaflynn/stats/legacy.go) [load.go](/src/github.com/montanaflynn/stats/load.go) [max.go](/src/github.com/montanaflynn/stats/max.go) [mean.go](/src/github.com/montanaflynn/stats/mean.go) [median.go](/src/github.com/montanaflynn/stats/median.go) [min.go](/src/github.com/montanaflynn/stats/min.go) [mode.go](/src/github.com/montanaflynn/stats/mode.go) [moving.go](/src/github.com/montanaflynn/stats/moving.go) [norm.go](/src/github.com/montanaflynn/stats/norm.go) [outlier.go](/src/github.com/montanaflynn/stats/outlier.go) [percentile.go](/src/github.com/montanaflynn/stats/percentile.go) [percentile_of_score.go](/src/github.com/montanaflynn/stats/percentile_of_score.go) [percentile_weighted.go](/src/github.com/montanaflynn/stats/percentile_weighted.go) [product.go](/src/github.com/montanaflynn/stats/product.go) [quartile.go](/src/github.com/montanaflynn/stats/quartile.go) [rank.go](/src/github.com/montanaflynn/stats/rank.go) [ranksum.go](/src/github.com/montanaflynn/stats/ranksum.go) [regression.go](/src/github.com/montanaflynn/stats/regression.go) [rescale.go](/src/github.com/montanaflynn/stats/rescale.go) [rms.go](/src/github.com/montanaflynn/stats/rms.go) [rolling.go](/src/github.com/montanaflynn/stats/rolling.go) [round.go](/src/github.com/montanaflynn/stats/round.go) [sample.go](/src/github.com/montanaflynn/stats/sample.go) [sem.go](/src/github.com/montanaflynn/stats/sem.go) [sigmoid.go](/src/github.com/montanaflynn/stats/sigmoid.go) [skewness.go](/src/github.com/montanaflynn/stats/skewness.go) [softmax.go](/src/github.com/montanaflynn/stats/softmax.go) [sum.go](/src/github.com/montanaflynn/stats/sum.go) [trimmed_mean.go](/src/github.com/montanaflynn/stats/trimmed_mean.go) [ttest.go](/src/github.com/montanaflynn/stats/ttest.go) [util.go](/src/github.com/montanaflynn/stats/util.go) [variance.go](/src/github.com/montanaflynn/stats/variance.go) [weighted_mean.go](/src/github.com/montanaflynn/stats/weighted_mean.go) [winsorize.go](/src/github.com/montanaflynn/stats/winsorize.go) [zscore.go](/src/github.com/montanaflynn/stats/zscore.go) [ztest.go](/src/github.com/montanaflynn/stats/ztest.go) 
+[clip.go](/src/github.com/montanaflynn/stats/clip.go) [coefficient_of_variation.go](/src/github.com/montanaflynn/stats/coefficient_of_variation.go) [correlation.go](/src/github.com/montanaflynn/stats/correlation.go) [cumulative.go](/src/github.com/montanaflynn/stats/cumulative.go) [cumulative_sum.go](/src/github.com/montanaflynn/stats/cumulative_sum.go) [data.go](/src/github.com/montanaflynn/stats/data.go) [describe.go](/src/github.com/montanaflynn/stats/describe.go) [deviation.go](/src/github.com/montanaflynn/stats/deviation.go) [diff.go](/src/github.com/montanaflynn/stats/diff.go) [distances.go](/src/github.com/montanaflynn/stats/distances.go) [doc.go](/src/github.com/montanaflynn/stats/doc.go) [entropy.go](/src/github.com/montanaflynn/stats/entropy.go) [errors.go](/src/github.com/montanaflynn/stats/errors.go) [ewma.go](/src/github.com/montanaflynn/stats/ewma.go) [extremes.go](/src/github.com/montanaflynn/stats/extremes.go) [geometric_distribution.go](/src/github.com/montanaflynn/stats/geometric_distribution.go) [histogram.go](/src/github.com/montanaflynn/stats/histogram.go) [interp.go](/src/github.com/montanaflynn/stats/interp.go) [kendall.go](/src/github.com/montanaflynn/stats/kendall.go) [kurtosis.go](/src/github.com/montanaflynn/stats/kurtosis.go) [legacy.go](/src/github.com/montanaflynn/stats/legacy.go) [load.go](/src/github.com/montanaflynn/stats/load.go) [max.go](/src/github.com/montanaflynn/stats/max.go) [mean.go](/src/github.com/montanaflynn/stats/mean.go) [median.go](/src/github.com/montanaflynn/stats/median.go) [min.go](/src/github.com/montanaflynn/stats/min.go) [mode.go](/src/github.com/montanaflynn/stats/mode.go) [moving.go](/src/github.com/montanaflynn/stats/moving.go) [norm.go](/src/github.com/montanaflynn/stats/norm.go) [outlier.go](/src/github.com/montanaflynn/stats/outlier.go) [percentile.go](/src/github.com/montanaflynn/stats/percentile.go) [percentile_of_score.go](/src/github.com/montanaflynn/stats/percentile_of_score.go) [percentile_weighted.go](/src/github.com/montanaflynn/stats/percentile_weighted.go) [product.go](/src/github.com/montanaflynn/stats/product.go) [quartile.go](/src/github.com/montanaflynn/stats/quartile.go) [random.go](/src/github.com/montanaflynn/stats/random.go) [rank.go](/src/github.com/montanaflynn/stats/rank.go) [ranksum.go](/src/github.com/montanaflynn/stats/ranksum.go) [regression.go](/src/github.com/montanaflynn/stats/regression.go) [rescale.go](/src/github.com/montanaflynn/stats/rescale.go) [rms.go](/src/github.com/montanaflynn/stats/rms.go) [rolling.go](/src/github.com/montanaflynn/stats/rolling.go) [round.go](/src/github.com/montanaflynn/stats/round.go) [sample.go](/src/github.com/montanaflynn/stats/sample.go) [sem.go](/src/github.com/montanaflynn/stats/sem.go) [sigmoid.go](/src/github.com/montanaflynn/stats/sigmoid.go) [skewness.go](/src/github.com/montanaflynn/stats/skewness.go) [softmax.go](/src/github.com/montanaflynn/stats/softmax.go) [sum.go](/src/github.com/montanaflynn/stats/sum.go) [trimmed_mean.go](/src/github.com/montanaflynn/stats/trimmed_mean.go) [ttest.go](/src/github.com/montanaflynn/stats/ttest.go) [util.go](/src/github.com/montanaflynn/stats/util.go) [variance.go](/src/github.com/montanaflynn/stats/variance.go) [weighted_mean.go](/src/github.com/montanaflynn/stats/weighted_mean.go) [winsorize.go](/src/github.com/montanaflynn/stats/winsorize.go) [zscore.go](/src/github.com/montanaflynn/stats/zscore.go) [ztest.go](/src/github.com/montanaflynn/stats/ztest.go) 
 
 
 
@@ -482,11 +504,13 @@ An empty input returns ErrEmptyInput.
 
 
 
-## <a name="Entropy">func</a> [Entropy](/entropy.go?s=77:125#L6)
+## <a name="Entropy">func</a> [Entropy](/entropy.go?s=244:292#L8)
 ``` go
 func Entropy(input Float64Data) (float64, error)
 ```
-Entropy provides calculation of the entropy
+Entropy returns the Shannon entropy, in nats, of the input normalized
+to sum to 1. It returns ErrNegative for negative values and ErrZero when
+every value is zero; a NaN in the input makes the result NaN.
 
 
 
@@ -515,7 +539,7 @@ GeometricMean gets the geometric mean for a slice of numbers
 
 
 
-## <a name="HarmonicMean">func</a> [HarmonicMean](/mean.go?s=1216:1269#L54)
+## <a name="HarmonicMean">func</a> [HarmonicMean](/mean.go?s=1772:1825#L82)
 ``` go
 func HarmonicMean(input Float64Data) (float64, error)
 ```
@@ -536,7 +560,7 @@ bin, so input containing a NaN returns ErrNaN.
 
 
 
-## <a name="InterQuartileRange">func</a> [InterQuartileRange](/quartile.go?s=1056:1115#L49)
+## <a name="InterQuartileRange">func</a> [InterQuartileRange](/quartile.go?s=1897:1956#L77)
 ``` go
 func InterQuartileRange(input Float64Data) (float64, error)
 ```
@@ -582,7 +606,7 @@ Kurtosis computes the population excess kurtosis of the dataset
 
 
 
-## <a name="ManhattanDistance">func</a> [ManhattanDistance](/distances.go?s=1427:1515#L52)
+## <a name="ManhattanDistance">func</a> [ManhattanDistance](/distances.go?s=3369:3457#L106)
 ``` go
 func ManhattanDistance(dataPointX, dataPointY Float64Data) (distance float64, err error)
 ```
@@ -633,7 +657,7 @@ If the input contains a NaN the result is NaN.
 
 
 
-## <a name="Midhinge">func</a> [Midhinge](/quartile.go?s=1296:1345#L59)
+## <a name="Midhinge">func</a> [Midhinge](/quartile.go?s=2137:2186#L87)
 ``` go
 func Midhinge(input Float64Data) (float64, error)
 ```
@@ -650,7 +674,7 @@ NaN the result is NaN.
 
 
 
-## <a name="MinkowskiDistance">func</a> [MinkowskiDistance](/distances.go?s=2342:2446#L81)
+## <a name="MinkowskiDistance">func</a> [MinkowskiDistance](/distances.go?s=4362:4466#L136)
 ``` go
 func MinkowskiDistance(dataPointX, dataPointY Float64Data, lambda float64) (distance float64, err error)
 ```
@@ -667,7 +691,8 @@ Arguments:
 	            lambda = 2; it is euclidean distance. Lambda
 	            reaching to infinite - distance would be chebysev
 	            distance. A negative or NaN lambda returns
-	            ErrBounds.
+	            ErrBounds, and lambda = 0 returns ErrInfValue
+	            since 1/lambda is infinite.
 
 Return:
 
@@ -758,7 +783,7 @@ returned. An empty input returns ErrEmptyInput.
 
 
 
-## <a name="Ncr">func</a> [Ncr](/norm.go?s=9498:9520#L294)
+## <a name="Ncr">func</a> [Ncr](/norm.go?s=10443:10465#L325)
 ``` go
 func Ncr(n, r int) int
 ```
@@ -772,7 +797,7 @@ math.MaxInt almost certainly means the true value did not fit.
 
 
 
-## <a name="NormBoxMullerRvs">func</a> [NormBoxMullerRvs](/norm.go?s=906:975#L29)
+## <a name="NormBoxMullerRvs">func</a> [NormBoxMullerRvs](/norm.go?s=886:955#L28)
 ``` go
 func NormBoxMullerRvs(loc float64, scale float64, size int) []float64
 ```
@@ -781,7 +806,7 @@ For more information please visit: <a href="http://mathworld.wolfram.com/Box-Mul
 
 
 
-## <a name="NormCdf">func</a> [NormCdf](/norm.go?s=2034:2093#L59)
+## <a name="NormCdf">func</a> [NormCdf](/norm.go?s=2101:2160#L63)
 ``` go
 func NormCdf(x float64, loc float64, scale float64) float64
 ```
@@ -789,7 +814,7 @@ NormCdf is the cumulative distribution function.
 
 
 
-## <a name="NormEntropy">func</a> [NormEntropy](/norm.go?s=7526:7578#L235)
+## <a name="NormEntropy">func</a> [NormEntropy](/norm.go?s=8303:8355#L261)
 ``` go
 func NormEntropy(loc float64, scale float64) float64
 ```
@@ -797,7 +822,7 @@ NormEntropy is the differential entropy of the RV.
 
 
 
-## <a name="NormFit">func</a> [NormFit](/norm.go?s=7811:7850#L242)
+## <a name="NormFit">func</a> [NormFit](/norm.go?s=8756:8795#L273)
 ``` go
 func NormFit(data []float64) [2]float64
 ```
@@ -807,7 +832,7 @@ Returns array of Mean followed by Standard Deviation.
 
 
 
-## <a name="NormInterval">func</a> [NormInterval](/norm.go?s=8651:8722#L272)
+## <a name="NormInterval">func</a> [NormInterval](/norm.go?s=9596:9667#L303)
 ``` go
 func NormInterval(alpha float64, loc float64, scale float64) [2]float64
 ```
@@ -815,7 +840,7 @@ NormInterval finds endpoints of the range that contains alpha percent of the dis
 
 
 
-## <a name="NormIsf">func</a> [NormIsf](/norm.go?s=5589:5648#L177)
+## <a name="NormIsf">func</a> [NormIsf](/norm.go?s=6366:6425#L203)
 ``` go
 func NormIsf(p float64, loc float64, scale float64) float64
 ```
@@ -823,7 +848,7 @@ NormIsf is the inverse survival function (inverse of sf).
 
 
 
-## <a name="NormLogCdf">func</a> [NormLogCdf](/norm.go?s=2218:2280#L64)
+## <a name="NormLogCdf">func</a> [NormLogCdf](/norm.go?s=2285:2347#L68)
 ``` go
 func NormLogCdf(x float64, loc float64, scale float64) float64
 ```
@@ -831,7 +856,7 @@ NormLogCdf is the log of the cumulative distribution function.
 
 
 
-## <a name="NormLogPdf">func</a> [NormLogPdf](/norm.go?s=1829:1891#L53)
+## <a name="NormLogPdf">func</a> [NormLogPdf](/norm.go?s=1809:1871#L53)
 ``` go
 func NormLogPdf(x float64, loc float64, scale float64) float64
 ```
@@ -839,7 +864,7 @@ NormLogPdf is the log of the probability density function.
 
 
 
-## <a name="NormLogSf">func</a> [NormLogSf](/norm.go?s=2664:2725#L78)
+## <a name="NormLogSf">func</a> [NormLogSf](/norm.go?s=2731:2792#L82)
 ``` go
 func NormLogSf(x float64, loc float64, scale float64) float64
 ```
@@ -847,7 +872,7 @@ NormLogSf is the log of the survival function.
 
 
 
-## <a name="NormMean">func</a> [NormMean](/norm.go?s=8235:8284#L257)
+## <a name="NormMean">func</a> [NormMean](/norm.go?s=9180:9229#L288)
 ``` go
 func NormMean(loc float64, scale float64) float64
 ```
@@ -855,7 +880,7 @@ NormMean is the mean/expected value of the distribution.
 
 
 
-## <a name="NormMedian">func</a> [NormMedian](/norm.go?s=8106:8157#L252)
+## <a name="NormMedian">func</a> [NormMedian](/norm.go?s=9051:9102#L283)
 ``` go
 func NormMedian(loc float64, scale float64) float64
 ```
@@ -863,7 +888,7 @@ NormMedian is the median of the distribution.
 
 
 
-## <a name="NormMoment">func</a> [NormMoment](/norm.go?s=6299:6357#L189)
+## <a name="NormMoment">func</a> [NormMoment](/norm.go?s=7076:7134#L215)
 ``` go
 func NormMoment(n int, loc float64, scale float64) float64
 ```
@@ -876,7 +901,7 @@ For more information please visit: <a href="https://math.stackexchange.com/quest
 
 
 
-## <a name="NormPdf">func</a> [NormPdf](/norm.go?s=1596:1655#L48)
+## <a name="NormPdf">func</a> [NormPdf](/norm.go?s=1576:1635#L48)
 ``` go
 func NormPdf(x float64, loc float64, scale float64) float64
 ```
@@ -884,7 +909,7 @@ NormPdf is the probability density function.
 
 
 
-## <a name="NormPpf">func</a> [NormPpf](/norm.go?s=3828:3891#L107)
+## <a name="NormPpf">func</a> [NormPpf](/norm.go?s=3895:3958#L111)
 ``` go
 func NormPpf(p float64, loc float64, scale float64) (x float64)
 ```
@@ -895,7 +920,7 @@ For more information please visit: <a href="https://stackedboxes.org/2017/05/01/
 
 
 
-## <a name="NormPpfRvs">func</a> [NormPpfRvs](/norm.go?s=486:549#L18)
+## <a name="NormPpfRvs">func</a> [NormPpfRvs](/norm.go?s=465:528#L16)
 ``` go
 func NormPpfRvs(loc float64, scale float64, size int) []float64
 ```
@@ -904,7 +929,7 @@ For more information please visit: <a href="https://demonstrations.wolfram.com/T
 
 
 
-## <a name="NormSample">func</a> [NormSample](/norm.go?s=194:257#L12)
+## <a name="NormSample">func</a> [NormSample](/norm.go?s=173:236#L10)
 ``` go
 func NormSample(loc float64, scale float64, size int) []float64
 ```
@@ -913,7 +938,7 @@ with the given mean (loc) and standard deviation (scale).
 
 
 
-## <a name="NormSf">func</a> [NormSf](/norm.go?s=2498:2556#L73)
+## <a name="NormSf">func</a> [NormSf](/norm.go?s=2565:2623#L77)
 ``` go
 func NormSf(x float64, loc float64, scale float64) float64
 ```
@@ -921,7 +946,7 @@ NormSf is the survival function (also defined as 1 - cdf, but sf is sometimes mo
 
 
 
-## <a name="NormStats">func</a> [NormStats](/norm.go?s=7030:7098#L217)
+## <a name="NormStats">func</a> [NormStats](/norm.go?s=7807:7875#L243)
 ``` go
 func NormStats(loc float64, scale float64, moments string) []float64
 ```
@@ -932,7 +957,7 @@ Returns array of m v s k in that order.
 
 
 
-## <a name="NormStd">func</a> [NormStd](/norm.go?s=8489:8537#L267)
+## <a name="NormStd">func</a> [NormStd](/norm.go?s=9434:9482#L298)
 ``` go
 func NormStd(loc float64, scale float64) float64
 ```
@@ -940,7 +965,7 @@ NormStd is the standard deviation of the distribution.
 
 
 
-## <a name="NormVar">func</a> [NormVar](/norm.go?s=8350:8398#L262)
+## <a name="NormVar">func</a> [NormVar](/norm.go?s=9295:9343#L293)
 ``` go
 func NormVar(loc float64, scale float64) float64
 ```
@@ -1024,7 +1049,7 @@ is NaN.
 
 
 
-## <a name="PercentileWeighted">func</a> [PercentileWeighted](/percentile_weighted.go?s=620:719#L19)
+## <a name="PercentileWeighted">func</a> [PercentileWeighted](/percentile_weighted.go?s=1344:1443#L31)
 ``` go
 func PercentileWeighted(data, weights Float64Data, percent float64) (percentile float64, err error)
 ```
@@ -1033,13 +1058,24 @@ using the weighted empirical CDF (inverse CDF / nearest-rank method).
 
 For a given percent p, it returns the smallest data value x such that
 the cumulative weight of all values <= x is at least p% of the total
-weight. This matches the behavior of Python's statsmodels
-DescrStatsW.quantile.
+weight. This is the "inverted_cdf" method of NumPy's percentile with
+weights, except that NumPy rejects weights that are infinite or add up
+past math.MaxFloat64. Python's statsmodels DescrStatsW.quantile differs
+too: it averages a value with the next one when the cumulative weight
+is within 1e-10 of the target, weights that add up past
+math.MaxFloat64 can give it a different value, and where infinite
+weights sit on different values it returns the smallest of them
+instead of ErrBounds.
 
 The data and weights slices must be the same length. Weights must be
 non-negative and at least one weight must be positive. The percent
-parameter must be between 0 and 100 (exclusive). If the data or the
+parameter must be in the range (0, 100]. If the data or the
 weights contain a NaN the result is NaN.
+
+Infinite weights that all sit on one value hold all the mass, so the
+result is that value. Infinite weights on two or more different values
+leave the percentile undefined and return ErrBounds, as weights that
+are all zero do.
 
 
 
@@ -1153,7 +1189,7 @@ single element returns ErrTooFew instead of NaN.
 
 
 
-## <a name="Sample">func</a> [Sample](/sample.go?s=112:192#L9)
+## <a name="Sample">func</a> [Sample](/sample.go?s=94:174#L6)
 ``` go
 func Sample(input Float64Data, takenum int, replacement bool) ([]float64, error)
 ```
@@ -1188,11 +1224,11 @@ ErrTooFew for a single element, where the n-1 divisor is zero.
 
 
 
-## <a name="Sigmoid">func</a> [Sigmoid](/sigmoid.go?s=228:278#L9)
+## <a name="Sigmoid">func</a> [Sigmoid](/sigmoid.go?s=227:277#L9)
 ``` go
 func Sigmoid(input Float64Data) ([]float64, error)
 ```
-Sigmoid returns the input values in the range of -1 to 1
+Sigmoid returns the input values in the range of 0 to 1
 along the sigmoid or s-shaped curve, commonly used in
 machine learning while training neural networks as an
 activation function.
@@ -1230,7 +1266,7 @@ result is NaN.
 
 
 
-## <a name="StableSample">func</a> [StableSample](/sample.go?s=974:1042#L50)
+## <a name="StableSample">func</a> [StableSample](/sample.go?s=1015:1083#L52)
 ``` go
 func StableSample(input Float64Data, takenum int) ([]float64, error)
 ```
@@ -1311,7 +1347,7 @@ Returns the t statistic and the two-tailed p-value.
 
 
 
-## <a name="Trimean">func</a> [Trimean](/quartile.go?s=1645:1693#L75)
+## <a name="Trimean">func</a> [Trimean](/quartile.go?s=2486:2534#L103)
 ``` go
 func Trimean(input Float64Data) (float64, error)
 ```
@@ -1995,7 +2031,7 @@ Quartiles returns the three quartile points from instance of Float64Data
 
 
 
-### <a name="Float64Data.RMS">func</a> (Float64Data) [RMS](/rms.go?s=668:711#L26)
+### <a name="Float64Data.RMS">func</a> (Float64Data) [RMS](/rms.go?s=1111:1154#L36)
 ``` go
 func (f Float64Data) RMS() (float64, error)
 ```
@@ -2169,7 +2205,7 @@ Variance the amount of variation in the dataset
 
 
 
-### <a name="Float64Data.WeightedMean">func</a> (Float64Data) [WeightedMean](/weighted_mean.go?s=1824:1895#L65)
+### <a name="Float64Data.WeightedMean">func</a> (Float64Data) [WeightedMean](/weighted_mean.go?s=2604:2675#L88)
 ``` go
 func (f Float64Data) WeightedMean(weights Float64Data) (float64, error)
 ```
@@ -2241,7 +2277,7 @@ Quartiles holds the three quartile points
 
 
 
-### <a name="Quartile">func</a> [Quartile](/quartile.go?s=356:407#L16)
+### <a name="Quartile">func</a> [Quartile](/quartile.go?s=410:461#L17)
 ``` go
 func Quartile(input Float64Data) (Quartiles, error)
 ```
@@ -2284,7 +2320,7 @@ LinearRegression finds the least squares linear regression on data series.
 A series without at least two distinct X values returns ErrBounds.
 
 
-### <a name="LogarithmicRegression">func</a> [LogarithmicRegression](/regression.go?s=2368:2436#L98)
+### <a name="LogarithmicRegression">func</a> [LogarithmicRegression](/regression.go?s=2490:2558#L104)
 ``` go
 func LogarithmicRegression(s Series) (regressions Series, err error)
 ```
