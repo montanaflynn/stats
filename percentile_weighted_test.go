@@ -202,10 +202,11 @@ func TestPercentileWeightedWeightOverflow(t *testing.T) {
 	}
 }
 
-// One infinite weight holds all the mass, so the result is its value:
-// the limit as that weight grows, and what statsmodels returns. With two
-// or more, how the mass splits between them is undefined, so the result
-// is NaN with ErrBounds (numpy raises ValueError for any infinite weight).
+// Infinite weights that all sit on one value hold all the mass, so the
+// result is that value: the limit as the weights grow, and what
+// statsmodels returns. On two or more different values, how the mass
+// splits between them is undefined, so the result is NaN with ErrBounds
+// (numpy raises ValueError for any infinite weight).
 func TestPercentileWeightedInfWeight(t *testing.T) {
 	inf, m := math.Inf(1), math.MaxFloat64
 	for _, c := range []struct {
@@ -226,6 +227,13 @@ func TestPercentileWeightedInfWeight(t *testing.T) {
 		// percent/100 underflows to 0, and 0 times an infinite total is NaN.
 		{stats.Float64Data{1, 2, 3}, stats.Float64Data{0, inf, 1}, 5e-324, 2},
 		{stats.Float64Data{inf, 0, 1}, stats.Float64Data{inf, 1, 1}, 50, inf},
+		// Several infinite weights on the same value.
+		{stats.Float64Data{2, 2}, stats.Float64Data{inf, inf}, 50, 2},
+		{stats.Float64Data{2, 2, 3}, stats.Float64Data{inf, inf, 1}, 1, 2},
+		{stats.Float64Data{2, 2, 3}, stats.Float64Data{inf, inf, 1}, 50, 2},
+		{stats.Float64Data{2, 2, 3}, stats.Float64Data{inf, inf, 1}, 100, 2},
+		{stats.Float64Data{2, 1, 2}, stats.Float64Data{inf, 1, inf}, 50, 2},
+		{stats.Float64Data{inf, inf}, stats.Float64Data{inf, inf}, 50, inf},
 	} {
 		got, err := stats.PercentileWeighted(c.data, c.weights, c.percent)
 		if err != nil || got != c.want {
@@ -243,11 +251,29 @@ func TestPercentileWeightedInfWeight(t *testing.T) {
 		{stats.Float64Data{1, 2, 3}, stats.Float64Data{inf, inf, 1}, 99},
 		{stats.Float64Data{1, 2, 3}, stats.Float64Data{1, inf, inf}, 50},
 		{stats.Float64Data{5, 6}, stats.Float64Data{inf, inf}, 100},
+		{stats.Float64Data{2, 2, 3}, stats.Float64Data{inf, inf, inf}, 50},
+		{stats.Float64Data{3, 2, 2}, stats.Float64Data{inf, inf, inf}, 50},
 	} {
 		got, err := stats.PercentileWeighted(c.data, c.weights, c.percent)
 		if err != stats.ErrBounds || !math.IsNaN(got) {
 			t.Errorf("PercentileWeighted(%v, %v, %v) = (%v, %v), want (NaN, ErrBounds)",
 				c.data, c.weights, c.percent, got, err)
+		}
+	}
+
+	// 0 and -0 are the same value, so their infinite weights don't split
+	// the mass. The first one in the input is returned, as on master.
+	for _, c := range []struct {
+		data stats.Float64Data
+		neg  bool
+	}{
+		{stats.Float64Data{0, math.Copysign(0, -1)}, false},
+		{stats.Float64Data{math.Copysign(0, -1), 0}, true},
+	} {
+		got, err := stats.PercentileWeighted(c.data, stats.Float64Data{inf, inf}, 50)
+		if err != nil || got != 0 || math.Signbit(got) != c.neg {
+			t.Errorf("PercentileWeighted(%v, {Inf, Inf}, 50) = (%v, %v), want signed zero %v",
+				c.data, got, err, c.neg)
 		}
 	}
 

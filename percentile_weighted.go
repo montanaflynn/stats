@@ -11,18 +11,23 @@ import (
 // For a given percent p, it returns the smallest data value x such that
 // the cumulative weight of all values <= x is at least p% of the total
 // weight. This is the "inverted_cdf" method of NumPy's percentile with
-// weights. Python's statsmodels DescrStatsW.quantile differs when the
-// cumulative weight lands exactly on the target: it averages that value
-// with the next one.
+// weights, except that NumPy rejects weights that are infinite or add up
+// past math.MaxFloat64. Python's statsmodels DescrStatsW.quantile differs
+// too: it averages a value with the next one when the cumulative weight
+// is within 1e-10 of the target, weights that add up past
+// math.MaxFloat64 can give it a different value, and where infinite
+// weights sit on different values it returns the smallest of them
+// instead of ErrBounds.
 //
 // The data and weights slices must be the same length. Weights must be
 // non-negative and at least one weight must be positive. The percent
 // parameter must be in the range (0, 100]. If the data or the
 // weights contain a NaN the result is NaN.
 //
-// A single infinite weight holds all the mass, so the result is its
-// value. Two or more leave the percentile undefined and return ErrBounds,
-// as weights that are all zero do.
+// Infinite weights that all sit on one value hold all the mass, so the
+// result is that value. Infinite weights on two or more different values
+// leave the percentile undefined and return ErrBounds, as weights that
+// are all zero do.
 func PercentileWeighted(data, weights Float64Data, percent float64) (percentile float64, err error) {
 	l := data.Len()
 	if l == 0 {
@@ -65,16 +70,18 @@ func PercentileWeighted(data, weights Float64Data, percent float64) (percentile 
 	// math.MaxFloat64 add up past it, and an infinite target would pick
 	// the wrong value.
 	if math.IsInf(totalWeight, 1) {
-		// One infinite weight holds all the mass, so its value is the
-		// percentile. With more than one, how the mass splits between
-		// them is undefined.
+		// Infinite weights that all sit on one value hold all the mass,
+		// so that value is the percentile. On different values, how the
+		// mass splits between them is undefined. The first one is kept,
+		// so 0 and -0 come back as given.
 		infAt := -1
 		for i := range pairs {
 			if math.IsInf(pairs[i].weight, 1) {
-				if infAt >= 0 {
+				if infAt < 0 {
+					infAt = i
+				} else if pairs[i].value != pairs[infAt].value {
 					return math.NaN(), ErrBounds
 				}
-				infAt = i
 			}
 		}
 		if infAt >= 0 {
