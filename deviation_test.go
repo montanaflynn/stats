@@ -1,11 +1,30 @@
 package stats_test
 
 import (
+	"fmt"
 	"math"
 	"testing"
 
 	"github.com/montanaflynn/stats"
 )
+
+func ExampleMedianAbsoluteDeviationPopulation() {
+	mad, _ := stats.MedianAbsoluteDeviationPopulation([]float64{1, 2, 3})
+	fmt.Println(mad)
+	// Output: 1
+}
+
+func ExampleStandardDeviationPopulation() {
+	sd, _ := stats.StandardDeviationPopulation([]float64{1, 2, 3})
+	fmt.Println(sd)
+	// Output: 0.816496580927726
+}
+
+func ExampleStandardDeviationSample() {
+	sd, _ := stats.StandardDeviationSample([]float64{1, 2, 3})
+	fmt.Println(sd)
+	// Output: 1
+}
 
 func TestMedianAbsoluteDeviation(t *testing.T) {
 	_, err := stats.MedianAbsoluteDeviation([]float64{1, 2, 3})

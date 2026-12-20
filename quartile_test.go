@@ -55,6 +55,36 @@ func TestQuartileSingleElement(t *testing.T) {
 	}
 }
 
+func ExampleQuartile() {
+	q, _ := stats.Quartile([]float64{7, 15, 36, 39, 40, 41})
+	fmt.Printf("%+v\n", q)
+	// Output: {Q1:15 Q2:37.5 Q3:40}
+}
+
+func ExampleInterQuartileRange() {
+	iqr, _ := stats.InterQuartileRange([]float64{102, 104, 105, 107, 108, 109, 110, 112, 115, 116, 118})
+	fmt.Println(iqr)
+	// Output: 10
+}
+
+func ExampleMidhinge() {
+	mh, _ := stats.Midhinge([]float64{1, 3, 4, 4, 6, 6, 6, 6, 7, 7, 7, 8, 8, 9, 9, 10, 11, 12, 13})
+	fmt.Println(mh)
+	// Output: 7.5
+}
+
+func ExampleTrimean() {
+	tr, _ := stats.Trimean([]float64{1, 3, 4, 4, 6, 6, 6, 6, 7, 7, 7, 8, 8, 9, 9, 10, 11, 12, 13})
+	fmt.Println(tr)
+	// Output: 7.25
+}
+
+func ExampleQuartileOutliers() {
+	o, _ := stats.QuartileOutliers([]float64{-1000, 1, 3, 4, 4, 6, 6, 6, 6, 7, 8, 15, 18, 100})
+	fmt.Printf("%+v\n", o)
+	// Output: {Mild:[15 18] Extreme:[-1000 100]}
+}
+
 func TestInterQuartileRange(t *testing.T) {
 	s1 := []float64{102, 104, 105, 107, 108, 109, 110, 112, 115, 116, 118}
 	iqr, _ := stats.InterQuartileRange(s1)

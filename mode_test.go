@@ -1,11 +1,19 @@
 package stats_test
 
 import (
+	"fmt"
 	"reflect"
 	"testing"
 
 	"github.com/montanaflynn/stats"
 )
+
+func ExampleMode() {
+	// Every value tied for most frequent is returned, in ascending order
+	m, _ := stats.Mode([]float64{5, 5, 3, 3, 4, 2, 1})
+	fmt.Println(m)
+	// Output: [3 5]
+}
 
 func TestMode(t *testing.T) {
 	for _, c := range []struct {

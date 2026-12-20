@@ -1,10 +1,29 @@
 package stats_test
 
 import (
+	"fmt"
+	"sort"
 	"testing"
 
 	"github.com/montanaflynn/stats"
 )
+
+func ExampleSample() {
+	data := []float64{0.1, 0.2, 0.3, 0.4}
+
+	// Samples are random, but taking every value without
+	// replacement always returns each value exactly once
+	s, _ := stats.Sample(data, 4, false)
+	sort.Float64s(s)
+	fmt.Println(s)
+
+	// With replacement a sample can be longer than the input
+	s, _ = stats.Sample(data, 10, true)
+	fmt.Println(len(s))
+	// Output:
+	// [0.1 0.2 0.3 0.4]
+	// 10
+}
 
 func TestSample(t *testing.T) {
 	_, err := stats.Sample([]float64{}, 10, false)
