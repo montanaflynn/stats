@@ -133,6 +133,41 @@ func TestPercentileWeighted100(t *testing.T) {
 	}
 }
 
+// A weight of 0 gives a value no share of the distribution, so it must
+// never be the result. Rounding used to return one in two ways: the
+// cumulative weight, summed in sorted order, falling just short of a
+// target taken from the total summed in input order, and a target that
+// underflows to 0. The answers come from the inverted CDF with exact
+// rational arithmetic.
+func TestPercentileWeightedZeroWeightResult(t *testing.T) {
+	// 100 tiny weights that sum to more in input order than in sorted
+	// order, where each one rounds away next to the weight of 1.
+	data := make(stats.Float64Data, 0, 102)
+	weights := make(stats.Float64Data, 0, 102)
+	for v := 2.0; v <= 101; v++ {
+		data = append(data, v)
+		weights = append(weights, 1e-16)
+	}
+	data = append(data, 1, 102)
+	weights = append(weights, 1, 0)
+
+	for _, c := range []struct {
+		data, weights stats.Float64Data
+		percent, want float64
+	}{
+		{stats.Float64Data{2, 3, 1, 4}, stats.Float64Data{1e-16, 1e-16, 1, 0}, 100, 3},
+		{data, weights, 100, 101},
+		{stats.Float64Data{1, 2}, stats.Float64Data{0, 1e-300}, 1e-30, 2},
+		{stats.Float64Data{1, 2, 3}, stats.Float64Data{0, 0, 5e-324}, 1e-10, 3},
+	} {
+		got, err := stats.PercentileWeighted(c.data, c.weights, c.percent)
+		if err != nil || got != c.want {
+			t.Errorf("PercentileWeighted(%v, %v, %v) = (%v, %v), want (%v, nil)",
+				c.data, c.weights, c.percent, got, err, c.want)
+		}
+	}
+}
+
 func TestPercentileWeightedZeroWeights(t *testing.T) {
 	_, err := stats.PercentileWeighted(stats.Float64Data{1, 2, 3}, stats.Float64Data{0, 0, 0}, 50)
 	if err != stats.ErrBounds {

@@ -10,12 +10,14 @@ import (
 //
 // For a given percent p, it returns the smallest data value x such that
 // the cumulative weight of all values <= x is at least p% of the total
-// weight. This matches the behavior of Python's statsmodels
-// DescrStatsW.quantile.
+// weight. This is the "inverted_cdf" method of NumPy's percentile with
+// weights. Python's statsmodels DescrStatsW.quantile differs when the
+// cumulative weight lands exactly on the target: it averages that value
+// with the next one.
 //
 // The data and weights slices must be the same length. Weights must be
 // non-negative and at least one weight must be positive. The percent
-// parameter must be between 0 and 100 (exclusive). If the data or the
+// parameter must be in the range (0, 100]. If the data or the
 // weights contain a NaN the result is NaN.
 //
 // A single infinite weight holds all the mass, so the result is its
@@ -95,17 +97,25 @@ func PercentileWeighted(data, weights Float64Data, percent float64) (percentile 
 		return pairs[i].value < pairs[j].value
 	})
 
-	// Find the smallest value where cumulative weight >= target
+	// Find the smallest value with a positive weight where the cumulative
+	// weight reaches the target. A zero weight can only reach it when the
+	// target underflows to 0, and it has no share of the distribution.
 	target := (percent / 100) * totalWeight
 	cumWeight := 0.0
-	result := pairs[l-1].value
 	for i := 0; i < l; i++ {
 		cumWeight += pairs[i].weight
-		if cumWeight >= target {
-			result = pairs[i].value
-			break
+		if cumWeight >= target && pairs[i].weight > 0 {
+			return pairs[i].value, nil
 		}
 	}
 
-	return result, nil
+	// Summed in sorted order, the cumulative weight can round to just
+	// below a target taken from the total summed in input order. The
+	// target is then within rounding of the end, so return the largest
+	// value with a positive weight.
+	for i := l - 1; ; i-- {
+		if pairs[i].weight > 0 {
+			return pairs[i].value, nil
+		}
+	}
 }
