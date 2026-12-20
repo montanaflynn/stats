@@ -242,6 +242,38 @@ func ExampleChebyshevDistance() {
 	// Output: 6
 }
 
+func ExampleManhattanDistance() {
+	d1 := []float64{2, 3, 4, 5, 6, 7, 8}
+	d2 := []float64{8, 7, 6, 5, 4, 3, 2}
+	md, _ := stats.ManhattanDistance(d1, d2)
+	fmt.Println(md)
+	// Output: 24
+}
+
+func ExampleEuclideanDistance() {
+	d1 := []float64{2, 3, 4, 5, 6, 7, 8}
+	d2 := []float64{8, 7, 6, 5, 4, 3, 2}
+	ed, _ := stats.EuclideanDistance(d1, d2)
+	fmt.Println(ed)
+	// Output: 10.583005244258363
+}
+
+func ExampleMinkowskiDistance() {
+	d1 := []float64{2, 3, 4, 5, 6, 7, 8}
+	d2 := []float64{8, 7, 6, 5, 4, 3, 2}
+
+	// Lambda 1 is the Manhattan distance and 2 the Euclidean distance.
+	// As lambda grows the result approaches the Chebyshev distance.
+	for _, lambda := range []float64{1, 2, 99} {
+		d, _ := stats.MinkowskiDistance(d1, d2, lambda)
+		fmt.Println(d)
+	}
+	// Output:
+	// 24
+	// 10.583005244258363
+	// 6.042156326300995
+}
+
 func TestMinkowskiDistanceExtremeScales(t *testing.T) {
 	want := math.Cbrt(8 + 27)
 	for _, s := range []float64{1e200, 1e-200} {
