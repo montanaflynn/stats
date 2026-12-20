@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Print a "Contributors" section for a release: the authors of the pull
-# requests merged since the previous tag, leaving out the repo owner and
-# bots. With --apply, append it to the GitHub release notes instead (once).
+# Print a "Thanks" section for a release, crediting the authors of the
+# pull requests merged since the previous tag, leaving out the repo owner
+# and bots. With --apply, append it to the GitHub release notes instead
+# (once). GitHub adds its own Contributors avatar list for the mentions.
 #
 #   scripts/release-contributors.sh v0.16.0          # print
 #   scripts/release-contributors.sh v0.16.0 --apply  # edit the release
@@ -26,11 +27,17 @@ lines=$(
       prs[$1] = prs[$1] (prs[$1] ? ", " : "") "#" $3
       if (!($1 in seen)) { seen[$1] = 1; order[++n] = $1 }
     }
-    END { for (i = 1; i <= n; i++) print "- @" order[i] " (" prs[order[i]] ")" }'
+    END {
+      for (i = 1; i <= n; i++) {
+        sep = (i == 1) ? "" : (i == n) ? (n > 2 ? ", and " : " and ") : ", "
+        printf "%s@%s (%s)", sep, order[i], prs[order[i]]
+      }
+      if (n) print ""
+    }'
 )
 
 [ -n "$lines" ] || { echo "No outside contributors in $range" >&2; exit 0; }
-section=$(printf '## Contributors\n\nThanks to everyone who contributed to this release:\n\n%s\n' "$lines")
+section=$(printf '## Thanks\n\nThanks to %s for contributing to this release.\n' "$lines")
 
 if [ "$apply" != "--apply" ]; then
   printf '%s\n' "$section"
@@ -39,10 +46,10 @@ fi
 
 body=$(gh release view "$tag" --json body --jq .body)
 case "$body" in
-  *"## Contributors"*) echo "Release $tag already has a Contributors section" >&2; exit 0 ;;
+  *"## Thanks"*) echo "Release $tag already has a Thanks section" >&2; exit 0 ;;
 esac
 notes=$(mktemp)
 printf '%s\n\n%s\n' "$body" "$section" > "$notes"
 gh release edit "$tag" --notes-file "$notes" >/dev/null
 rm -f "$notes"
-echo "Added Contributors section to $tag"
+echo "Added Thanks section to $tag"
