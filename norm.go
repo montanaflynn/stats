@@ -52,7 +52,11 @@ func NormPdf(x float64, loc float64, scale float64) float64 {
 // NormLogPdf is the log of the probability density function.
 func NormLogPdf(x float64, loc float64, scale float64) float64 {
 	z := (x - loc) / scale
-	return -0.5*z*z - math.Log(scale) - 0.5*math.Log(2*math.Pi)
+	logScale := math.Log(scale)
+	if scale < smallestNormal {
+		logScale = logSubnormal(scale)
+	}
+	return -0.5*z*z - logScale - 0.5*math.Log(2*math.Pi)
 }
 
 // NormCdf is the cumulative distribution function.

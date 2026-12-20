@@ -564,3 +564,28 @@ func BenchmarkNormPpf(b *testing.B) {
 		})
 	}
 }
+
+// scipy.stats.norm.logpdf, which matches mpmath, at subnormal scales; amd64's
+// math.Log is wrong for subnormals.
+func TestNormLogPdfSubnormalScale(t *testing.T) {
+	for _, c := range []struct{ x, loc, scale, logPdf float64 }{
+		{0, 0, 1e-310, 712.8824402949494},
+		{1e-310, 0, 1e-310, 712.3824402949494},
+		{3e-320, 1e-320, 1e-320, 733.9083023577692},
+		{0, 0, 5e-324, 743.5211333881765},
+	} {
+		if got := stats.NormLogPdf(c.x, c.loc, c.scale); !veryclose(got, c.logPdf) {
+			t.Errorf("NormLogPdf(%v, %v, %v), got %v, want %v", c.x, c.loc, c.scale, got, c.logPdf)
+		}
+	}
+}
+
+func BenchmarkNormLogPdf(b *testing.B) {
+	for _, scale := range []float64{1, 1e-300, 1e-320} {
+		b.Run(fmt.Sprintf("scale=%g", scale), func(b *testing.B) {
+			for i := 0; i < b.N; i++ {
+				benchmarkSink = stats.NormLogPdf(0.5, 0, scale)
+			}
+		})
+	}
+}

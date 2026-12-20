@@ -16,7 +16,11 @@ func Entropy(input Float64Data) (float64, error) {
 		if v == 0 {
 			continue
 		}
-		result += (v * math.Log(v))
+		logV := math.Log(v)
+		if v < smallestNormal {
+			logV = logSubnormal(v)
+		}
+		result += v * logV
 	}
 	// 0 - result rather than -result so a zero entropy is +0, not -0.
 	return 0 - result, nil
