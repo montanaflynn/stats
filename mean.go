@@ -58,8 +58,8 @@ func HarmonicMean(input Float64Data) (float64, error) {
 		return math.NaN(), EmptyInputErr
 	}
 
-	// Get the sum of all the numbers reciprocals and return an
-	// error for values that cannot be included in harmonic mean
+	// Sum the reciprocals in one pass, and return an error for values
+	// that cannot be included in a harmonic mean
 	var p float64
 	for _, n := range input {
 		if n < 0 {
@@ -67,8 +67,26 @@ func HarmonicMean(input Float64Data) (float64, error) {
 		} else if n == 0 {
 			return math.NaN(), ZeroErr
 		}
-		p += (1 / n)
+		p += 1 / n
+	}
+	hm := float64(l) / p
+	// p is 0 only when every value is +Inf, where +Inf is the right answer
+	if !math.IsInf(p, 1) && (p == 0 || !math.IsInf(hm, 1)) {
+		return hm, nil
 	}
 
-	return float64(l) / p, nil
+	// A reciprocal overflowed (values near 0) or l/p did (values near
+	// MaxFloat64). Scaling by the smallest observation keeps every term
+	// in (0, 1]. NaN never gets here, because it makes p NaN above.
+	scale := math.Inf(1)
+	for _, n := range input {
+		if n < scale {
+			scale = n
+		}
+	}
+	var sum float64
+	for _, n := range input {
+		sum += scale / n
+	}
+	return scale / (sum / float64(l)), nil
 }
