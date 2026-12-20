@@ -167,6 +167,38 @@ func TestPercentileWeightedWeightOverflow(t *testing.T) {
 	}
 }
 
+// An infinite weight has no share of a finite total, so the percentile
+// is undefined: numpy raises ValueError. It used to return the smallest
+// value with an infinite weight whatever the percent.
+func TestPercentileWeightedInfWeight(t *testing.T) {
+	inf, m := math.Inf(1), math.MaxFloat64
+	for _, c := range []struct {
+		weights stats.Float64Data
+		percent float64
+	}{
+		{stats.Float64Data{inf, inf, 1}, 50},
+		{stats.Float64Data{inf, inf, 1}, 1},
+		{stats.Float64Data{inf, inf, 1}, 99},
+		{stats.Float64Data{1, inf, 1}, 50},
+		{stats.Float64Data{1, 1, inf}, 100},
+		{stats.Float64Data{inf, m, 1}, 50},
+	} {
+		got, err := stats.PercentileWeighted(stats.Float64Data{1, 2, 3}, c.weights, c.percent)
+		if err != stats.ErrBounds || !math.IsNaN(got) {
+			t.Errorf("PercentileWeighted({1, 2, 3}, %v, %v) = (%v, %v), want (NaN, ErrBounds)",
+				c.weights, c.percent, got, err)
+		}
+	}
+
+	// Errors and NaN results that already applied keep precedence.
+	if _, err := stats.PercentileWeighted(stats.Float64Data{1, 2, 3}, stats.Float64Data{inf, -1, 1}, 50); err != stats.ErrNegative {
+		t.Errorf("negative and infinite weights: got %v, want ErrNegative", err)
+	}
+	if got, err := stats.PercentileWeighted(stats.Float64Data{1, math.NaN(), 3}, stats.Float64Data{inf, 1, 1}, 50); err != nil || !math.IsNaN(got) {
+		t.Errorf("NaN data and an infinite weight: got (%v, %v), want (NaN, nil)", got, err)
+	}
+}
+
 func BenchmarkPercentileWeighted(b *testing.B) {
 	for _, n := range []int{10, 1000} {
 		data := make(stats.Float64Data, n)

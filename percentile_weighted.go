@@ -17,6 +17,9 @@ import (
 // non-negative and at least one weight must be positive. The percent
 // parameter must be between 0 and 100 (exclusive). If the data or the
 // weights contain a NaN the result is NaN.
+//
+// An infinite weight leaves the percentile undefined, so it returns
+// ErrBounds, as weights that are all zero do.
 func PercentileWeighted(data, weights Float64Data, percent float64) (percentile float64, err error) {
 	l := data.Len()
 	if l == 0 {
@@ -55,15 +58,20 @@ func PercentileWeighted(data, weights Float64Data, percent float64) (percentile 
 		return math.NaN(), nil
 	}
 
-	// Finite weights near math.MaxFloat64 can add up past it, and an
-	// infinite target would pick the wrong value. Scale them down by a
-	// power of two above the length so their sum stays finite. Scaling
+	// The total is infinite when a weight is, or when finite weights near
+	// math.MaxFloat64 add up past it, and an infinite target would pick
+	// the wrong value. An infinite weight has no share of a finite total,
+	// so the percentile is undefined. Otherwise scale the weights down by
+	// a power of two above the length so their sum stays finite. Scaling
 	// is exact except for weights that become subnormal, which are too
 	// small next to the total to move the result.
 	if math.IsInf(totalWeight, 1) {
 		_, e := math.Frexp(float64(l))
 		totalWeight = 0
 		for i := range pairs {
+			if math.IsInf(pairs[i].weight, 1) {
+				return math.NaN(), ErrBounds
+			}
 			pairs[i].weight = math.Ldexp(pairs[i].weight, -e)
 			totalWeight += pairs[i].weight
 		}
