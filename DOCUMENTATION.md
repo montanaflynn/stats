@@ -539,7 +539,7 @@ GeometricMean gets the geometric mean for a slice of numbers
 
 
 
-## <a name="HarmonicMean">func</a> [HarmonicMean](/mean.go?s=1772:1825#L82)
+## <a name="HarmonicMean">func</a> [HarmonicMean](/mean.go?s=1632:1685#L79)
 ``` go
 func HarmonicMean(input Float64Data) (float64, error)
 ```
@@ -1466,7 +1466,7 @@ Returns the Z statistic and the two-tailed p-value.
 
 
 
-## <a name="Coordinate">type</a> [Coordinate](/regression.go?s=143:183#L9)
+## <a name="Coordinate">type</a> [Coordinate](/regression.go?s=161:201#L12)
 ``` go
 type Coordinate struct {
     X, Y float64
@@ -2291,7 +2291,7 @@ input contains a NaN every quartile is NaN.
 
 
 
-## <a name="Series">type</a> [Series](/regression.go?s=76:100#L6)
+## <a name="Series">type</a> [Series](/regression.go?s=94:118#L9)
 ``` go
 type Series []Coordinate
 ```
@@ -2303,16 +2303,16 @@ Series is a container for a series of data
 
 
 
-### <a name="ExponentialRegression">func</a> [ExponentialRegression](/regression.go?s=1269:1337#L54)
+### <a name="ExponentialRegression">func</a> [ExponentialRegression](/regression.go?s=1328:1396#L57)
 ``` go
 func ExponentialRegression(s Series) (regressions Series, err error)
 ```
 ExponentialRegression returns an exponential regression on data series.
 A non-positive Y value returns ErrYCoord, and a series without at least two
-distinct X values returns ErrBounds.
+distinct X values returns ErrBounds. A fitted value above MaxFloat64 is +Inf.
 
 
-### <a name="LinearRegression">func</a> [LinearRegression](/regression.go?s=333:396#L15)
+### <a name="LinearRegression">func</a> [LinearRegression](/regression.go?s=351:414#L18)
 ``` go
 func LinearRegression(s Series) (regressions Series, err error)
 ```
@@ -2320,7 +2320,7 @@ LinearRegression finds the least squares linear regression on data series.
 A series without at least two distinct X values returns ErrBounds.
 
 
-### <a name="LogarithmicRegression">func</a> [LogarithmicRegression](/regression.go?s=2490:2558#L104)
+### <a name="LogarithmicRegression">func</a> [LogarithmicRegression](/regression.go?s=7645:7713#L243)
 ``` go
 func LogarithmicRegression(s Series) (regressions Series, err error)
 ```
