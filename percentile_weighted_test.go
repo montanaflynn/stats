@@ -167,35 +167,64 @@ func TestPercentileWeightedWeightOverflow(t *testing.T) {
 	}
 }
 
-// An infinite weight has no share of a finite total, so the percentile
-// is undefined: numpy raises ValueError. It used to return the smallest
-// value with an infinite weight whatever the percent.
+// One infinite weight holds all the mass, so the result is its value:
+// the limit as that weight grows, and what statsmodels returns. With two
+// or more, how the mass splits between them is undefined, so the result
+// is NaN with ErrBounds (numpy raises ValueError for any infinite weight).
 func TestPercentileWeightedInfWeight(t *testing.T) {
 	inf, m := math.Inf(1), math.MaxFloat64
 	for _, c := range []struct {
-		weights stats.Float64Data
-		percent float64
+		data, weights stats.Float64Data
+		percent, want float64
 	}{
-		{stats.Float64Data{inf, inf, 1}, 50},
-		{stats.Float64Data{inf, inf, 1}, 1},
-		{stats.Float64Data{inf, inf, 1}, 99},
-		{stats.Float64Data{1, inf, 1}, 50},
-		{stats.Float64Data{1, 1, inf}, 100},
-		{stats.Float64Data{inf, m, 1}, 50},
+		{stats.Float64Data{5}, stats.Float64Data{inf}, 50, 5},
+		{stats.Float64Data{1, 2, 3}, stats.Float64Data{0, inf, 0}, 50, 2},
+		{stats.Float64Data{1, 2, 3}, stats.Float64Data{1, inf, 1}, 1, 2},
+		{stats.Float64Data{1, 2, 3}, stats.Float64Data{1, inf, 1}, 50, 2},
+		{stats.Float64Data{1, 2, 3}, stats.Float64Data{1, inf, 1}, 100, 2},
+		{stats.Float64Data{1, 2, 3}, stats.Float64Data{1, 1, inf}, 100, 3},
+		// A finite weight of MaxFloat64 next to the infinite one.
+		{stats.Float64Data{1, 2, 3}, stats.Float64Data{inf, m, 1}, 50, 1},
+		// Finite weights that overflow before the infinite one.
+		{stats.Float64Data{1, 2, 3}, stats.Float64Data{m, m, inf}, 50, 3},
+		{stats.Float64Data{1, 2, 3, 4}, stats.Float64Data{m, m, m, inf}, 10, 4},
+		// percent/100 underflows to 0, and 0 times an infinite total is NaN.
+		{stats.Float64Data{1, 2, 3}, stats.Float64Data{0, inf, 1}, 5e-324, 2},
+		{stats.Float64Data{inf, 0, 1}, stats.Float64Data{inf, 1, 1}, 50, inf},
 	} {
-		got, err := stats.PercentileWeighted(stats.Float64Data{1, 2, 3}, c.weights, c.percent)
+		got, err := stats.PercentileWeighted(c.data, c.weights, c.percent)
+		if err != nil || got != c.want {
+			t.Errorf("PercentileWeighted(%v, %v, %v) = (%v, %v), want (%v, nil)",
+				c.data, c.weights, c.percent, got, err, c.want)
+		}
+	}
+
+	for _, c := range []struct {
+		data, weights stats.Float64Data
+		percent       float64
+	}{
+		{stats.Float64Data{1, 2, 3}, stats.Float64Data{inf, inf, 1}, 1},
+		{stats.Float64Data{1, 2, 3}, stats.Float64Data{inf, inf, 1}, 50},
+		{stats.Float64Data{1, 2, 3}, stats.Float64Data{inf, inf, 1}, 99},
+		{stats.Float64Data{1, 2, 3}, stats.Float64Data{1, inf, inf}, 50},
+		{stats.Float64Data{5, 6}, stats.Float64Data{inf, inf}, 100},
+	} {
+		got, err := stats.PercentileWeighted(c.data, c.weights, c.percent)
 		if err != stats.ErrBounds || !math.IsNaN(got) {
-			t.Errorf("PercentileWeighted({1, 2, 3}, %v, %v) = (%v, %v), want (NaN, ErrBounds)",
-				c.weights, c.percent, got, err)
+			t.Errorf("PercentileWeighted(%v, %v, %v) = (%v, %v), want (NaN, ErrBounds)",
+				c.data, c.weights, c.percent, got, err)
 		}
 	}
 
 	// Errors and NaN results that already applied keep precedence.
-	if _, err := stats.PercentileWeighted(stats.Float64Data{1, 2, 3}, stats.Float64Data{inf, -1, 1}, 50); err != stats.ErrNegative {
+	if _, err := stats.PercentileWeighted(stats.Float64Data{1, 2, 3}, stats.Float64Data{inf, -1, inf}, 50); err != stats.ErrNegative {
 		t.Errorf("negative and infinite weights: got %v, want ErrNegative", err)
 	}
-	if got, err := stats.PercentileWeighted(stats.Float64Data{1, math.NaN(), 3}, stats.Float64Data{inf, 1, 1}, 50); err != nil || !math.IsNaN(got) {
-		t.Errorf("NaN data and an infinite weight: got (%v, %v), want (NaN, nil)", got, err)
+	if got, err := stats.PercentileWeighted(stats.Float64Data{1, math.NaN(), 3}, stats.Float64Data{inf, 1, inf}, 50); err != nil || !math.IsNaN(got) {
+		t.Errorf("NaN data and infinite weights: got (%v, %v), want (NaN, nil)", got, err)
+	}
+	if got, err := stats.PercentileWeighted(stats.Float64Data{1, 2, 3}, stats.Float64Data{inf, math.NaN(), inf}, 50); err != nil || !math.IsNaN(got) {
+		t.Errorf("NaN and infinite weights: got (%v, %v), want (NaN, nil)", got, err)
 	}
 }
 
