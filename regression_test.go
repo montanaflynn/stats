@@ -385,6 +385,9 @@ func TestExponentialRegressionKeepsUnscaledResult(t *testing.T) {
 		{"smallest and largest Y", stats.Series{{1, 5e-324}, {2, math.MaxFloat64}}, nil},
 		{"X range too wide to rescale", stats.Series{{0, 1e300}, {1e200, 2e300}, {2e200, 3e300}}, nil},
 		{"X range above MaxFloat64", stats.Series{{-math.MaxFloat64, 1e308}, {math.MaxFloat64, 1e308}}, nil},
+		// The weighted mean of X overflows, so the variance is +Inf while the
+		// covariance stays finite, which would give a flat fit.
+		{"weighted mean of X above MaxFloat64", stats.Series{{0, 3}, {1.7e308, 3}, {math.MaxFloat64, 2}}, nil},
 		{"slope set by weights that underflow",
 			stats.Series{{6.413672114850572e-06, 5e-324}, {-7.163923403595435e-06, 5e-324}, {0.00014731901405516196, 1.3468781659056388e+291}},
 			stats.ErrBounds},

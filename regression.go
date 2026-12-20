@@ -207,9 +207,11 @@ func rescaledExponentialFit(s Series, logY []float64, overflowed bool) (referenc
 		variance += w * dx * dx
 	}
 	// X differences that overflow escape the bounds above, since math.Frexp
-	// gives +Inf an exponent of 0.
+	// gives +Inf an exponent of 0, and so does a weighted mean of X that
+	// overflows. Either can make the variance +Inf while the covariance
+	// stays finite, which would give a flat fit, so reject that too.
 	b = covariance / variance
-	if variance == 0 || math.IsInf(b, 0) || math.IsNaN(b) {
+	if variance == 0 || !(variance <= math.MaxFloat64) || math.IsInf(b, 0) || math.IsNaN(b) {
 		return 0, 0, 0, 0, false
 	}
 	return referenceX, meanDeltaX, meanLogY, b, true
