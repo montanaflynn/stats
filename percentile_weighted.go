@@ -10,12 +10,14 @@ import (
 //
 // For a given percent p, it returns the smallest data value x such that
 // the cumulative weight of all values <= x is at least p% of the total
-// weight. This matches the behavior of Python's statsmodels
-// DescrStatsW.quantile.
+// weight. This is the "inverted_cdf" method of NumPy's percentile with
+// weights. Python's statsmodels DescrStatsW.quantile differs when the
+// cumulative weight lands exactly on the target: it averages that value
+// with the next one.
 //
 // The data and weights slices must be the same length. Weights must be
 // non-negative and at least one weight must be positive. The percent
-// parameter must be between 0 and 100 (exclusive). If the data or the
+// parameter must be in the range (0, 100]. If the data or the
 // weights contain a NaN the result is NaN.
 func PercentileWeighted(data, weights Float64Data, percent float64) (percentile float64, err error) {
 	l := data.Len()
@@ -53,6 +55,20 @@ func PercentileWeighted(data, weights Float64Data, percent float64) (percentile 
 	// A NaN value has no rank and a NaN weight has no share of the total
 	if hasNaN(data) || hasNaN(weights) {
 		return math.NaN(), nil
+	}
+
+	// Finite weights near math.MaxFloat64 can add up past it, and an
+	// infinite target would pick the wrong value. Scale them down by a
+	// power of two above the length so their sum stays finite. Scaling
+	// is exact except for weights that become subnormal, and those round
+	// away next to the total, as tiny weights do on the unscaled path.
+	if math.IsInf(totalWeight, 1) {
+		_, e := math.Frexp(float64(l))
+		totalWeight = 0
+		for i := range pairs {
+			pairs[i].weight = math.Ldexp(pairs[i].weight, -e)
+			totalWeight += pairs[i].weight
+		}
 	}
 
 	sort.Slice(pairs, func(i, j int) bool {
