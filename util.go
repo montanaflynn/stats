@@ -62,6 +62,16 @@ func logSubnormal(x float64) float64 {
 	return math.Log(math.Ldexp(x, 52)) - 52*math.Ln2
 }
 
+// expLarge returns math.Exp(x) for x > 700. amd64's assembly math.Exp
+// overflows above about 709.44, short of the true limit of 709.78, so it
+// takes the square root first. Callers test x > 700 themselves and call
+// math.Exp otherwise, which keeps the common path as fast as a plain
+// math.Exp.
+func expLarge(x float64) float64 {
+	h := math.Exp(x / 2)
+	return h * h
+}
+
 // sortedCopy returns a sorted copy of float64s
 func sortedCopy(input Float64Data) (copy Float64Data) {
 	copy = copyslice(input)

@@ -313,6 +313,117 @@ func TestRegressionsWithSubnormalValues(t *testing.T) {
 	})
 }
 
+// Expected fits for huge and tiny Y values come from mpmath at 50 digits.
+// For huge Y the weighted sums used to overflow, which returned NaN with a
+// nil error. For tiny Y the products in them went subnormal and lost
+// precision, which moved the fit by several percent.
+func TestExponentialRegressionWithExtremeValues(t *testing.T) {
+	for _, tt := range []struct {
+		name     string
+		data     stats.Series
+		expected []float64
+	}{
+		{"near MaxFloat64", stats.Series{{1, 1e308}, {2, 1.3e308}, {3, 1.7e308}},
+			[]float64{9.9873616440578127e+307, 1.3025317318761563e+308, 1.6987358353581997e+308}},
+		{"near MaxFloat64 with large X offset", stats.Series{{1e9, 1e308}, {1e9 + 1, 1.3e308}, {1e9 + 2, 1.7e308}},
+			[]float64{9.9873616440578127e+307, 1.3025317318761563e+308, 1.6987358353581997e+308}},
+		{"Y times log Y overflows", stats.Series{{1, 1e306}, {2, 2e306}, {3, 3e306}},
+			[]float64{1.090138357569351e+306, 1.8346295092848034e+306, 3.0875580268942819e+306}},
+		{"near MaxFloat64 in reverse order", stats.Series{{3, 1.7e308}, {2, 1.3e308}, {1, 1e308}},
+			[]float64{1.6987358353581997e+308, 1.3025317318761563e+308, 9.9873616440578127e+307}},
+		{"large Y that does not overflow", stats.Series{{0, 5e288}, {0.25, 6e288}, {0.5, 7e288}},
+			[]float64{5.0279831285812864e+288, 5.9444485342444268e+288, 7.0279608090593132e+288}},
+		{"all MaxFloat64", stats.Series{{1, math.MaxFloat64}, {2, math.MaxFloat64}, {3, math.MaxFloat64}},
+			[]float64{math.MaxFloat64, math.MaxFloat64, math.MaxFloat64}},
+		{"huge Y and wide X range", stats.Series{{0, 1e300}, {1e10, 2e300}, {2e10, 3e300}},
+			[]float64{1.090138357569351e+300, 1.8346295092848034e+300, 3.0875580268942819e+300}},
+		{"tiny Y", stats.Series{{1, 1e-300}, {2, 2e-300}, {3, 4e-300}},
+			[]float64{1e-300, 2e-300, 4e-300}},
+		// numpy's polyfit agrees to 6 digits: 6.581646e-317, 6.077506789056451e-298.
+		{"subnormal Y around a normal Y", stats.Series{{1, 2e-323}, {2, 2e-307}, {3, 5e-324}},
+			[]float64{6.5815894093073104e-317, 1.9999999999999939e-307, 6.0775593116510769e-298}},
+		// Two points: the fit is the line through both.
+		{"huge and tiny Y over a wide X range", stats.Series{{0, 1e300}, {1e10, 1e-300}},
+			[]float64{1e300, 1e-300}},
+		{"huge and tiny Y over a huge X range", stats.Series{{0, 1e300}, {math.Ldexp(1, 500), 1e-11}},
+			[]float64{1e300, 1e-11}},
+		{"smallest subnormal and huge Y", stats.Series{{-1, 5e-324}, {2, 2.5e305}},
+			[]float64{5e-324, 2.5e305}},
+		{"subnormal and huge Y, decreasing X", stats.Series{{1, 1e-310}, {0, 2.5e305}},
+			[]float64{1e-310, 2.5e305}},
+		{"equal subnormal Y", stats.Series{{1e-300, 5e-324}, {-1, 5e-324}},
+			[]float64{5e-324, 5e-324}},
+		{"subnormal and tiny Y, small X range", stats.Series{{-0.0114, 4.83e-321}, {-0.00025, 5.36e-301}},
+			[]float64{4.83e-321, 5.36e-301}},
+		{"tiny X range", stats.Series{{0, 1}, {1e-160, 2}, {2e-160, 4}},
+			[]float64{1, 2, 4}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			assertRegressionYRelative(t, stats.ExponentialRegression, tt.data, tt.expected, 1e-12)
+		})
+	}
+
+	// The first point is far from the heavy ones. The unscaled sums give
+	// 2.8e-12 on the same data scaled down by 2^-100, so that error is in the
+	// method.
+	assertRegressionYRelative(t, stats.ExponentialRegression,
+		stats.Series{{0, 1e300}, {1e6, 1e308}, {1e6 + 1, 1.7e308}},
+		[]float64{3.1023340400008476e+285, 1.3966360874123863e+308, 1.3967089397626465e+308}, 1e-11)
+}
+
+// Inputs that rescaling cannot fit keep the result the sums give without
+// it: NaN for non-finite data or sums that overflow, and ErrBounds when the
+// weights of the points that set the slope underflow.
+func TestExponentialRegressionKeepsUnscaledResult(t *testing.T) {
+	for _, tt := range []struct {
+		name string
+		data stats.Series
+		err  error
+	}{
+		{"infinite Y", stats.Series{{1, 1}, {2, math.Inf(1)}, {3, 3}}, nil},
+		// The weight ratio, 2^-2098, is not representable.
+		{"smallest and largest Y", stats.Series{{1, 5e-324}, {2, math.MaxFloat64}}, nil},
+		{"X range too wide to rescale", stats.Series{{0, 1e300}, {1e200, 2e300}, {2e200, 3e300}}, nil},
+		{"X range above MaxFloat64", stats.Series{{-math.MaxFloat64, 1e308}, {math.MaxFloat64, 1e308}}, nil},
+		// The weighted mean of X overflows, so the variance is +Inf while the
+		// covariance stays finite, which would give a flat fit.
+		{"weighted mean of X above MaxFloat64", stats.Series{{0, 3}, {1.7e308, 3}, {math.MaxFloat64, 2}}, nil},
+		{"slope set by weights that underflow",
+			stats.Series{{6.413672114850572e-06, 5e-324}, {-7.163923403595435e-06, 5e-324}, {0.00014731901405516196, 1.3468781659056388e+291}},
+			stats.ErrBounds},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			r, err := stats.ExponentialRegression(tt.data)
+			if err != tt.err {
+				t.Fatalf("err = %v, expected %v", err, tt.err)
+			}
+			for i, c := range r {
+				if !math.IsNaN(c.Y) {
+					t.Errorf("result[%d].Y = %v, expected NaN", i, c.Y)
+				}
+			}
+		})
+	}
+}
+
+// When the fitted value itself is above MaxFloat64 it overflows to +Inf,
+// as math.Exp and numpy's exp do. mpmath: 1.1658907810535174e308,
+// 1.5079084186777884e308, 1.9502579796237155e308.
+func TestExponentialRegressionFitAboveMaxFloat64(t *testing.T) {
+	r, err := stats.ExponentialRegression(stats.Series{{1, 1e308}, {2, 1.79e308}, {3, 1.79e308}})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	for i, want := range []float64{1.1658907810535174e308, 1.5079084186777884e308} {
+		if math.Abs(r[i].Y-want) > 1e-12*want {
+			t.Errorf("result[%d].Y = %v, expected %v", i, r[i].Y, want)
+		}
+	}
+	if !math.IsInf(r[2].Y, 1) {
+		t.Errorf("result[2].Y = %v, expected +Inf", r[2].Y)
+	}
+}
+
 func BenchmarkExponentialRegression(b *testing.B) {
 	benchmarkRegression(b, stats.ExponentialRegression)
 }
