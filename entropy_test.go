@@ -152,7 +152,7 @@ func TestEntropyInputNotMutated(t *testing.T) {
 
 func BenchmarkEntropySmallFloatSlice(b *testing.B) {
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.Entropy(makeFloatSlice(5))
+		benchmarkSink, _ = stats.Entropy(makeFloatSlice(5))
 	}
 }
 
@@ -160,6 +160,32 @@ func BenchmarkEntropyLargeFloatSlice(b *testing.B) {
 	lf := makeFloatSlice(100000)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.Entropy(lf)
+		benchmarkSink, _ = stats.Entropy(lf)
+	}
+}
+
+// scipy.stats.entropy, which matches mpmath, when normalizing leaves subnormal
+// probabilities; amd64's math.Log is wrong for those. The largest value is in
+// [0.5, 1) so that normalize's power-of-two prescale is 1 and keeps every bit.
+func TestEntropySubnormalProbabilities(t *testing.T) {
+	for _, c := range []struct {
+		in   []float64
+		want float64
+	}{
+		{[]float64{0.5, 1e-320}, 1.472252e-317},
+		{[]float64{0.5, 5e-324}, 7.347e-321},
+		{[]float64{0.5, 1e-310}, 1.4262164632951843e-307},
+		{[]float64{0.5, 2.2250738585072014e-308}, 3.149384097329411e-305},
+	} {
+		if got, err := stats.Entropy(c.in); err != nil || !tolerance(got, c.want, 1e-14) {
+			t.Errorf("Entropy(%v) = %v, %v, want %v", c.in, got, err, c.want)
+		}
+	}
+}
+
+func BenchmarkEntropySubnormal(b *testing.B) {
+	in := []float64{0.5, 1e-320, 0.25, 1e-310, 0.125}
+	for i := 0; i < b.N; i++ {
+		benchmarkSink, _ = stats.Entropy(in)
 	}
 }
