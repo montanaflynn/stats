@@ -289,6 +289,32 @@ func TestPercentileWeightedInfWeight(t *testing.T) {
 	}
 }
 
+func TestPercentileWeightedIntegerTarget(t *testing.T) {
+	// With unit weights the p-th percentile of 1..n is the value at rank
+	// ceil(p*n/100). Taking p/100 first rounds, so p = 7 and n = 100 gave
+	// a target of 7.000000000000001 and returned 8.
+	for n := 1; n <= 200; n++ {
+		data := make(stats.Float64Data, n)
+		weights := make(stats.Float64Data, n)
+		for i := range data {
+			data[i], weights[i] = float64(i+1), 1
+		}
+		for p := 1; p <= 100; p++ {
+			want := float64((p*n + 99) / 100)
+			got, err := stats.PercentileWeighted(data, weights, float64(p))
+			if err != nil || got != want {
+				t.Fatalf("n=%d p=%d: got (%v, %v), want %v", n, p, got, err, want)
+			}
+		}
+	}
+
+	// Seven ones and 93 twos: the 7th observation is 1.
+	got, err := stats.PercentileWeighted(stats.Float64Data{1, 2}, stats.Float64Data{7, 93}, 7)
+	if err != nil || got != 1 {
+		t.Errorf("counts 7 and 93 at p=7: got (%v, %v), want 1", got, err)
+	}
+}
+
 func BenchmarkPercentileWeighted(b *testing.B) {
 	for _, n := range []int{10, 1000} {
 		data := make(stats.Float64Data, n)
