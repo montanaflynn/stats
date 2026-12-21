@@ -209,7 +209,7 @@ Pull request are always welcome no matter how big or small. I've included a [Mak
 2. Create new branch (`git checkout -b some-thing`)
 3. Make the desired changes
 4. Ensure tests pass (`go test -cover` or `make test`)
-5. Run lint and fix problems (`go vet .` or `make lint`)
+5. Run lint and fix problems (`go vet ./...` or `make lint`)
 6. Commit changes using a conventional commit message (`git commit -am 'fix: reject NaN percent in Percentile'`)
 7. Push branch (`git push origin some-thing`)
 8. Submit pull request
@@ -231,9 +231,10 @@ feat: add Histogram with equal-width bins
 docs: correct Percentile method attribution
 ```
 
-- Use `feat` or `fix` for anything user-visible. Only those two types appear in `CHANGELOG.md`, which is generated from commit subjects at release time. Use `docs`, `test`, `refactor` or `chore` for everything else.
+- Use `feat`, `fix` or `perf` for anything user-visible, and `docs`, `test`, `refactor`, `chore` or `ci` for everything else. A scope is optional, as in `fix(ttest): ...`.
+- `CHANGELOG.md` is generated from commit subjects at release time. It lists `feat`, `fix`, `perf`, `ci` and `chore` commits, and leaves out `docs`, `test` and `refactor`.
 - Keep the subject under 72 characters and name the function or type it touches.
-- The PR title becomes the commit message on `master` when the PR is squash-merged, so it follows the same rules.
+- The PR title becomes the commit message on `master` when the PR is squash-merged, so it follows the same rules. CI checks its type and format.
 - Mark breaking changes with a `BREAKING CHANGE:` footer.
 
 ## Releasing
