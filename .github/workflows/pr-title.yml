@@ -1,0 +1,22 @@
+name: PR title
+
+# Separate from go.yml so that editing a title reruns only this check
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+permissions: {}
+jobs:
+  pr-title:
+    name: pr-title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that the title is a conventional commit
+        shell: bash
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          re='^(feat|fix|perf|docs|test|refactor|chore|ci)(\([^()[:space:]]+\))?!?: [^[:space:]]'
+          if [[ ! $TITLE =~ $re ]]; then
+            echo "::error::PR titles must look like 'fix: describe the change' or 'feat(scope)!: describe the change', using feat, fix, perf, docs, test, refactor, chore or ci. Edit the title to rerun this check."
+            exit 1
+          fi
