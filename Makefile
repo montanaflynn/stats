@@ -3,7 +3,7 @@
 default: test lint
 
 format: 
-	go fmt .
+	go fmt ./...
 
 test:
 	go test -race 
@@ -18,7 +18,7 @@ coverage:
 	go tool cover -html="coverage.out"
 
 lint: format
-	golangci-lint run .
+	golangci-lint run ./...
 
 docs:
 	godoc2md github.com/montanaflynn/stats | sed -e s#src/target/##g > DOCUMENTATION.md

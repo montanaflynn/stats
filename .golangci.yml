@@ -1,0 +1,17 @@
+version: "2"
+
+linters:
+  settings:
+    staticcheck:
+      checks:
+        # golangci-lint's defaults
+        - all
+        - -ST1000
+        - -ST1003
+        - -ST1016
+        - -ST1020
+        - -ST1021
+        - -ST1022
+        # Suggests x*x for math.Pow(x, 2), which can round differently
+        # where the compiler fuses multiply-adds (arm64)
+        - -QF1005
