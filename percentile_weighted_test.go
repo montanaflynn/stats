@@ -315,6 +315,56 @@ func TestPercentileWeightedIntegerTarget(t *testing.T) {
 	}
 }
 
+func TestPercentileWeightedFractionalTarget(t *testing.T) {
+	// Percents in steps of 0.1 with equal weights: the p-th percentile of
+	// 1..n is the value at rank ceil(k*n/1000) for p = k/10. Weights of 1
+	// and 0.25 describe the same distribution.
+	for _, w := range []float64{1, 0.25} {
+		for n := 1; n <= 150; n++ {
+			data := make(stats.Float64Data, n)
+			weights := make(stats.Float64Data, n)
+			for i := range data {
+				data[i], weights[i] = float64(i+1), w
+			}
+			for k := 1; k <= 1000; k++ {
+				want := float64((k*n + 999) / 1000)
+				got, err := stats.PercentileWeighted(data, weights, float64(k)/10)
+				if err != nil || got != want {
+					t.Fatalf("w=%v n=%d p=%v: got (%v, %v), want %v", w, n, float64(k)/10, got, err, want)
+				}
+			}
+		}
+	}
+
+	for _, c := range []struct {
+		n       int
+		percent float64
+		want    float64
+	}{
+		{250, 64.4, 161},  // 64.4% of 250 is 161 exactly
+		{1000, 99.9, 999}, // 99.9% of 1000 is 999 exactly
+	} {
+		data := make(stats.Float64Data, c.n)
+		weights := make(stats.Float64Data, c.n)
+		for i := range data {
+			data[i], weights[i] = float64(i+1), 1
+		}
+		got, err := stats.PercentileWeighted(data, weights, c.percent)
+		if err != nil || got != c.want {
+			t.Errorf("1..%d p=%v: got (%v, %v), want %v", c.n, c.percent, got, err, c.want)
+		}
+	}
+}
+
+func TestPercentileWeightedHundredIsLargest(t *testing.T) {
+	// 100 * total / 100 rounds below the total here; p=100 must still
+	// reach the largest value.
+	got, err := stats.PercentileWeighted(stats.Float64Data{1, 2}, stats.Float64Data{8678689348848573, 1}, 100)
+	if err != nil || got != 2 {
+		t.Errorf("p=100: got (%v, %v), want 2", got, err)
+	}
+}
+
 func BenchmarkPercentileWeighted(b *testing.B) {
 	for _, n := range []int{10, 1000} {
 		data := make(stats.Float64Data, n)
