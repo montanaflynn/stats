@@ -1,0 +1,66 @@
+{"generator": "scripts/gen_reference.py",
+ "versions": {"python": "3.12.11", "numpy": "2.5.5", "scipy": "1.18.1", "mpmath": "1.4.1", "mpmath_dps": 60},
+ "functions": [
+  {"function": "Sample", "rows": [
+   {"name": "ordinary_k0_norepl", "args": [[2.5, 1.0, 4.75, 3.0, 10.0], 0, false], "want": {"len": 0}, "ref": "convention", "note": "random draws: only the length and membership are checked"},
+   {"name": "ordinary_k2_norepl", "args": [[2.5, 1.0, 4.75, 3.0, 10.0], 2, false], "want": {"len": 2}, "ref": "convention", "note": "random draws: only the length and membership are checked"},
+   {"name": "ordinary_k5_norepl", "args": [[2.5, 1.0, 4.75, 3.0, 10.0], 5, false], "want": {"len": 5}, "ref": "convention", "note": "random draws: only the length and membership are checked"},
+   {"name": "ordinary_k6_norepl", "args": [[2.5, 1.0, 4.75, 3.0, 10.0], 6, false], "err": "ErrBounds", "ref": "invalid", "note": "cannot draw more values than the input has without replacement"},
+   {"name": "ordinary_k-1_norepl", "args": [[2.5, 1.0, 4.75, 3.0, 10.0], -1, false], "err": "ErrBounds", "ref": "invalid", "note": "a negative sample size"},
+   {"name": "ordinary_k7_repl", "args": [[2.5, 1.0, 4.75, 3.0, 10.0], 7, true], "want": {"len": 7}, "ref": "convention", "note": "random draws: only the length and membership are checked"},
+   {"name": "ordinary_k-1_repl", "args": [[2.5, 1.0, 4.75, 3.0, 10.0], -1, true], "err": "ErrBounds", "ref": "invalid", "note": "a negative sample size"},
+   {"name": "ordinary_k0_repl", "args": [[2.5, 1.0, 4.75, 3.0, 10.0], 0, true], "want": {"len": 0}, "ref": "convention", "note": "random draws: only the length and membership are checked"},
+   {"name": "single_k0_norepl", "args": [[4.2], 0, false], "want": {"len": 0}, "ref": "convention", "note": "random draws: only the length and membership are checked"},
+   {"name": "single_k2_norepl", "args": [[4.2], 2, false], "err": "ErrBounds", "ref": "invalid", "note": "cannot draw more values than the input has without replacement"},
+   {"name": "single_k5_norepl", "args": [[4.2], 5, false], "err": "ErrBounds", "ref": "invalid", "note": "cannot draw more values than the input has without replacement"},
+   {"name": "single_k6_norepl", "args": [[4.2], 6, false], "err": "ErrBounds", "ref": "invalid", "note": "cannot draw more values than the input has without replacement"},
+   {"name": "single_k-1_norepl", "args": [[4.2], -1, false], "err": "ErrBounds", "ref": "invalid", "note": "a negative sample size"},
+   {"name": "single_k7_repl", "args": [[4.2], 7, true], "want": {"len": 7}, "ref": "convention", "note": "random draws: only the length and membership are checked"},
+   {"name": "single_k-1_repl", "args": [[4.2], -1, true], "err": "ErrBounds", "ref": "invalid", "note": "a negative sample size"},
+   {"name": "single_k0_repl", "args": [[4.2], 0, true], "want": {"len": 0}, "ref": "convention", "note": "random draws: only the length and membership are checked"},
+   {"name": "empty_k0_norepl", "args": [[], 0, false], "err": "ErrEmptyInput", "ref": "convention", "note": "numpy returns NaN with a warning for an empty input; we return an error"},
+   {"name": "empty_k2_norepl", "args": [[], 2, false], "err": "ErrEmptyInput", "ref": "convention", "note": "numpy returns NaN with a warning for an empty input; we return an error"},
+   {"name": "empty_k5_norepl", "args": [[], 5, false], "err": "ErrEmptyInput", "ref": "convention", "note": "numpy returns NaN with a warning for an empty input; we return an error"},
+   {"name": "empty_k6_norepl", "args": [[], 6, false], "err": "ErrEmptyInput", "ref": "convention", "note": "numpy returns NaN with a warning for an empty input; we return an error"},
+   {"name": "empty_k-1_norepl", "args": [[], -1, false], "err": "ErrEmptyInput", "ref": "convention", "note": "numpy returns NaN with a warning for an empty input; we return an error"},
+   {"name": "empty_k7_repl", "args": [[], 7, true], "err": "ErrEmptyInput", "ref": "convention", "note": "numpy returns NaN with a warning for an empty input; we return an error"},
+   {"name": "empty_k-1_repl", "args": [[], -1, true], "err": "ErrEmptyInput", "ref": "convention", "note": "numpy returns NaN with a warning for an empty input; we return an error"},
+   {"name": "empty_k0_repl", "args": [[], 0, true], "err": "ErrEmptyInput", "ref": "convention", "note": "numpy returns NaN with a warning for an empty input; we return an error"}
+  ]},
+  {"function": "StableSample", "rows": [
+   {"name": "ordinary_k0", "args": [[2.5, 1.0, 4.75, 3.0, 10.0], 0], "want": {"len": 0}, "ref": "convention", "note": "random draws: only the length and membership are checked"},
+   {"name": "ordinary_k2", "args": [[2.5, 1.0, 4.75, 3.0, 10.0], 2], "want": {"len": 2}, "ref": "convention", "note": "random draws: only the length and membership are checked"},
+   {"name": "ordinary_k5", "args": [[2.5, 1.0, 4.75, 3.0, 10.0], 5], "want": {"len": 5}, "ref": "convention", "note": "random draws: only the length and membership are checked"},
+   {"name": "ordinary_k6", "args": [[2.5, 1.0, 4.75, 3.0, 10.0], 6], "err": "ErrBounds", "ref": "invalid", "note": "cannot draw more values than the input has without replacement"},
+   {"name": "ordinary_k-1", "args": [[2.5, 1.0, 4.75, 3.0, 10.0], -1], "err": "ErrBounds", "ref": "invalid", "note": "a negative sample size"},
+   {"name": "single_k0", "args": [[4.2], 0], "want": {"len": 0}, "ref": "convention", "note": "random draws: only the length and membership are checked"},
+   {"name": "single_k2", "args": [[4.2], 2], "err": "ErrBounds", "ref": "invalid", "note": "cannot draw more values than the input has without replacement"},
+   {"name": "single_k5", "args": [[4.2], 5], "err": "ErrBounds", "ref": "invalid", "note": "cannot draw more values than the input has without replacement"},
+   {"name": "single_k6", "args": [[4.2], 6], "err": "ErrBounds", "ref": "invalid", "note": "cannot draw more values than the input has without replacement"},
+   {"name": "single_k-1", "args": [[4.2], -1], "err": "ErrBounds", "ref": "invalid", "note": "a negative sample size"},
+   {"name": "empty_k0", "args": [[], 0], "err": "ErrEmptyInput", "ref": "convention", "note": "numpy returns NaN with a warning for an empty input; we return an error"},
+   {"name": "empty_k2", "args": [[], 2], "err": "ErrEmptyInput", "ref": "convention", "note": "numpy returns NaN with a warning for an empty input; we return an error"},
+   {"name": "empty_k5", "args": [[], 5], "err": "ErrEmptyInput", "ref": "convention", "note": "numpy returns NaN with a warning for an empty input; we return an error"},
+   {"name": "empty_k6", "args": [[], 6], "err": "ErrEmptyInput", "ref": "convention", "note": "numpy returns NaN with a warning for an empty input; we return an error"},
+   {"name": "empty_k-1", "args": [[], -1], "err": "ErrEmptyInput", "ref": "convention", "note": "numpy returns NaN with a warning for an empty input; we return an error"}
+  ]},
+  {"function": "NormSample", "rows": [
+   {"name": "size0", "args": [0.0, 1.0, 0], "want": {"len": 0}, "ref": "convention", "note": "random draws: only the length is checked"},
+   {"name": "size1", "args": [0.0, 1.0, 1], "want": {"len": 1}, "ref": "convention", "note": "random draws: only the length is checked"},
+   {"name": "size2", "args": [0.0, 1.0, 2], "want": {"len": 2}, "ref": "convention", "note": "random draws: only the length is checked"},
+   {"name": "size7", "args": [0.0, 1.0, 7], "want": {"len": 7}, "ref": "convention", "note": "random draws: only the length is checked"}
+  ]},
+  {"function": "NormBoxMullerRvs", "rows": [
+   {"name": "size0", "args": [0.0, 1.0, 0], "want": {"len": 0}, "ref": "convention", "note": "random draws: only the length is checked"},
+   {"name": "size1", "args": [0.0, 1.0, 1], "want": {"len": 1}, "ref": "convention", "note": "random draws: only the length is checked"},
+   {"name": "size2", "args": [0.0, 1.0, 2], "want": {"len": 2}, "ref": "convention", "note": "random draws: only the length is checked"},
+   {"name": "size7", "args": [0.0, 1.0, 7], "want": {"len": 7}, "ref": "convention", "note": "random draws: only the length is checked"}
+  ]},
+  {"function": "NormPpfRvs", "rows": [
+   {"name": "size0", "args": [0.0, 1.0, 0], "want": {"len": 0}, "ref": "convention", "note": "random draws: only the length is checked"},
+   {"name": "size1", "args": [0.0, 1.0, 1], "want": {"len": 1}, "ref": "convention", "note": "random draws: only the length is checked"},
+   {"name": "size2", "args": [0.0, 1.0, 2], "want": {"len": 2}, "ref": "convention", "note": "random draws: only the length is checked"},
+   {"name": "size7", "args": [0.0, 1.0, 7], "want": {"len": 7}, "ref": "convention", "note": "random draws: only the length is checked"}
+  ]}
+ ]
+}
