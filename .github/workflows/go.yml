@@ -33,22 +33,15 @@ jobs:
         if: matrix.go-version != 'stable'
         run: go test
 
-      - name: Run tests with race detector
-        if: matrix.go-version == 'stable' && matrix.os != 'ubuntu-latest'
-        run: go test -race
-
-      - name: Run test with coverage
-        if: matrix.go-version == 'stable' && matrix.os == 'ubuntu-latest'
+      - name: Run tests with race detector and coverage
+        if: matrix.go-version == 'stable'
         run: go test -race -coverprofile=coverage.txt -covermode=atomic
 
-      - name: Upload coverage to Codecov
-        if: matrix.go-version == 'stable' && matrix.os == 'ubuntu-latest'
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: coverage.txt
-          fail_ci_if_error: true
-          verbose: true
+      # Every statement must be covered on both architectures, since some
+      # code paths only run on one of them
+      - name: Check coverage
+        if: matrix.go-version == 'stable'
+        run: scripts/check-coverage.sh coverage.txt
 
   lint:
     name: lint
@@ -81,6 +74,46 @@ jobs:
         with:
           # A new Go release can need a newer golangci-lint
           version: v2.16.0
+
+  # Publish the HTML coverage report and badge data to GitHub Pages
+  coverage-report:
+    name: coverage report
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Build the report
+        run: |
+          go test -coverprofile=coverage.txt -covermode=atomic
+          mkdir -p site
+          go tool cover -html=coverage.txt -o site/index.html
+          pct=$(go tool cover -func=coverage.txt | awk '/^total:/ {print $NF}')
+          color=brightgreen; [ "$pct" = "100.0%" ] || color=red
+          printf '{"schemaVersion":1,"label":"coverage","message":"%s","color":"%s"}\n' "$pct" "$color" > site/coverage.json
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   # Single status for branch protection, which requires a check named "tests"
   tests:
