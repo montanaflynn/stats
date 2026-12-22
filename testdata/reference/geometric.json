@@ -1,0 +1,44 @@
+{"generator": "scripts/gen_reference.py",
+ "versions": {"python": "3.12.11", "numpy": "2.5.5", "scipy": "1.18.1", "mpmath": "1.4.1", "mpmath_dps": 60},
+ "functions": [
+  {"function": "ProbGeom", "rows": [
+   {"name": "a1_b1_p0.5", "args": [1, 1, 0.5], "want": 0.5, "ref": "mpmath", "note": "P(a <= X <= b) for the number of trials X; scipy.stats.geom.cdf(b) - cdf(a-1)"},
+   {"name": "a1_b3_p0.5", "args": [1, 3, 0.5], "want": 0.875, "ref": "mpmath", "note": "P(a <= X <= b) for the number of trials X; scipy.stats.geom.cdf(b) - cdf(a-1)"},
+   {"name": "a2_b5_p0.2", "args": [2, 5, 0.2], "want": 0.47232, "ref": "mpmath", "note": "P(a <= X <= b) for the number of trials X; scipy.stats.geom.cdf(b) - cdf(a-1)"},
+   {"name": "a3_b3_p0.9", "args": [3, 3, 0.9], "want": 0.008999999999999996, "ref": "mpmath", "note": "P(a <= X <= b) for the number of trials X; scipy.stats.geom.cdf(b) - cdf(a-1)", "scipy": 0.009000000000000008},
+   {"name": "a1_b10_p1e-10", "args": [1, 10, 1e-10], "want": 9.9999999955e-10, "ref": "mpmath", "note": "P(a <= X <= b) for the number of trials X; scipy.stats.geom.cdf(b) - cdf(a-1)"},
+   {"name": "a10_b20_p0.999999", "args": [10, 20, 0.999999], "want": 1.000000000258801e-54, "ref": "mpmath", "note": "P(a <= X <= b) for the number of trials X; scipy.stats.geom.cdf(b) - cdf(a-1)", "scipy": 0.0},
+   {"name": "a1_b1000000_p1e-07", "args": [1, 1000000, 1e-07], "want": 0.0951625864882278, "ref": "mpmath", "note": "P(a <= X <= b) for the number of trials X; scipy.stats.geom.cdf(b) - cdf(a-1)"},
+   {"name": "a100_b200_p0.5", "args": [100, 200, 0.5], "want": 1.5777218104420236e-30, "ref": "mpmath", "note": "P(a <= X <= b) for the number of trials X; scipy.stats.geom.cdf(b) - cdf(a-1)", "scipy": 0.0},
+   {"name": "a1_b1_p0", "args": [1, 1, 0.0], "want": 0.0, "ref": "convention", "note": "p = 0 never succeeds, so the probability is 0; scipy.stats.geom returns NaN"},
+   {"name": "a1_b5_p0", "args": [1, 5, 0.0], "want": 0.0, "ref": "convention", "note": "p = 0 never succeeds, so the probability is 0; scipy.stats.geom returns NaN"},
+   {"name": "a2_b4_p1", "args": [2, 4, 1.0], "want": 0.0, "ref": "mpmath", "note": "P(a <= X <= b) for the number of trials X; scipy.stats.geom.cdf(b) - cdf(a-1)"},
+   {"name": "a1_b1_p1", "args": [1, 1, 1.0], "want": 1.0, "ref": "mpmath", "note": "P(a <= X <= b) for the number of trials X; scipy.stats.geom.cdf(b) - cdf(a-1)"},
+   {"name": "a0_b3_p0.5", "args": [0, 3, 0.5], "err": "ErrBounds", "want": "NaN", "ref": "invalid", "note": "the trial range must satisfy 1 <= a <= b"},
+   {"name": "a3_b2_p0.5", "args": [3, 2, 0.5], "err": "ErrBounds", "want": "NaN", "ref": "invalid", "note": "the trial range must satisfy 1 <= a <= b"},
+   {"name": "a1_b3_p-0.1", "args": [1, 3, -0.1], "err": "ErrBounds", "want": "NaN", "ref": "invalid", "note": "p must be in [0, 1]"},
+   {"name": "a1_b3_p1.1", "args": [1, 3, 1.1], "err": "ErrBounds", "want": "NaN", "ref": "invalid", "note": "p must be in [0, 1]"},
+   {"name": "a1_b3_pnan", "args": [1, 3, "NaN"], "err": "ErrBounds", "want": "NaN", "ref": "invalid", "note": "p must be in [0, 1]"}
+  ]},
+  {"function": "ExpGeom", "rows": [
+   {"name": "p0.5", "args": [0.5], "want": 2.0, "ref": "exact"},
+   {"name": "p0.1", "args": [0.1], "want": 10.0, "ref": "exact"},
+   {"name": "p1", "args": [1.0], "want": 1.0, "ref": "exact"},
+   {"name": "p1e-300", "args": [1e-300], "want": 9.999999999999999e+299, "ref": "exact"},
+   {"name": "p0", "args": [0.0], "want": "+Inf", "ref": "convention", "note": "1/p and (1-p)/p^2 are +Inf at p = 0; scipy returns NaN"},
+   {"name": "p-0.1", "args": [-0.1], "err": "ErrNegative", "want": "NaN", "ref": "invalid", "note": "p must be in [0, 1]; the error is ErrNegative for historical reasons"},
+   {"name": "p1.5", "args": [1.5], "err": "ErrNegative", "want": "NaN", "ref": "invalid", "note": "p must be in [0, 1]; the error is ErrNegative for historical reasons"},
+   {"name": "pnan", "args": ["NaN"], "want": "NaN", "ref": "scipy.stats.geom", "note": "a NaN p is not rejected and gives NaN"}
+  ]},
+  {"function": "VarGeom", "rows": [
+   {"name": "p0.5", "args": [0.5], "want": 2.0, "ref": "exact"},
+   {"name": "p0.1", "args": [0.1], "want": 89.99999999999999, "ref": "exact"},
+   {"name": "p1", "args": [1.0], "want": 0.0, "ref": "exact"},
+   {"name": "p1e-300", "args": [1e-300], "want": "+Inf", "ref": "exact"},
+   {"name": "p0", "args": [0.0], "want": "+Inf", "ref": "convention", "note": "1/p and (1-p)/p^2 are +Inf at p = 0; scipy returns NaN"},
+   {"name": "p-0.1", "args": [-0.1], "err": "ErrNegative", "want": "NaN", "ref": "invalid", "note": "p must be in [0, 1]; the error is ErrNegative for historical reasons"},
+   {"name": "p1.5", "args": [1.5], "err": "ErrNegative", "want": "NaN", "ref": "invalid", "note": "p must be in [0, 1]; the error is ErrNegative for historical reasons"},
+   {"name": "pnan", "args": ["NaN"], "want": "NaN", "ref": "scipy.stats.geom", "note": "a NaN p is not rejected and gives NaN"}
+  ]}
+ ]
+}
