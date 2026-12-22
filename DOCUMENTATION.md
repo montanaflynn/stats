@@ -1025,12 +1025,15 @@ If the input contains a NaN the result is NaN.
 
 
 
-## <a name="PercentileNearestRank">func</a> [PercentileNearestRank](/percentile.go?s=2641:2735#L82)
+## <a name="PercentileNearestRank">func</a> [PercentileNearestRank](/percentile.go?s=2903:2997#L85)
 ``` go
 func PercentileNearestRank(input Float64Data, percent float64) (percentile float64, err error)
 ```
 PercentileNearestRank finds the relative standing in a slice of floats using the Nearest Rank method.
-If the input contains a NaN the result is NaN.
+It returns the value at rank ceil(n * percent / 100), or the smallest value when
+that rank is 0. A rank within rounding error of an integer counts as that integer,
+so 64.4 percent of 250 values is rank 161, as with PercentileWeighted and equal
+weights. If the input contains a NaN the result is NaN.
 
 
 
