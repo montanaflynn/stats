@@ -1,0 +1,43 @@
+{"generator": "scripts/gen_reference.py",
+ "versions": {"python": "3.12.11", "numpy": "2.5.5", "scipy": "1.18.1", "mpmath": "1.4.1", "mpmath_dps": 60},
+ "functions": [
+  {"function": "Round", "rows": [
+   {"name": "1.2345_2", "args": [1.2345, 2], "want": 1.23, "ref": "exact"},
+   {"name": "2.5_0", "args": [2.5, 0], "want": 3.0, "ref": "exact", "note": "rounds half away from zero like math.Round; numpy.round rounds half to even", "scipy": 2.0},
+   {"name": "-2.5_0", "args": [-2.5, 0], "want": -3.0, "ref": "exact", "note": "rounds half away from zero like math.Round; numpy.round rounds half to even", "scipy": -2.0},
+   {"name": "1234.57_-2", "args": [1234.5678, -2], "want": 1200.0, "ref": "exact"},
+   {"name": "0.125_2", "args": [0.125, 2], "want": 0.13, "ref": "exact", "note": "rounds half away from zero like math.Round; numpy.round rounds half to even", "scipy": 0.12},
+   {"name": "1.005_2", "args": [1.005, 2], "want": 1.0, "ref": "exact"},
+   {"name": "nan_2", "args": ["NaN", 2], "err": "ErrNaN", "want": "NaN", "ref": "convention", "note": "numpy.round propagates NaN; we return an error"},
+   {"name": "inf_1", "args": ["+Inf", 1], "want": "+Inf", "ref": "numpy.round"},
+   {"name": "-inf_0", "args": ["-Inf", 0], "want": "-Inf", "ref": "numpy.round"},
+   {"name": "1e+300_2", "args": [1e+300, 2], "want": 1e+300, "ref": "exact"},
+   {"name": "4.94066e-324_2", "args": [5e-324, 2], "want": 0.0, "ref": "exact"},
+   {"name": "123.456_400", "args": [123.456, 400], "want": 123.456, "ref": "exact", "scipy": "NaN"},
+   {"name": "123.456_-400", "args": [123.456, -400], "want": 0.0, "ref": "exact", "scipy": "NaN"},
+   {"name": "0_3", "args": [0.0, 3], "want": 0.0, "ref": "exact"},
+   {"name": "1e+10_300", "args": [10000000000.0, 300], "want": 10000000000.0, "ref": "exact", "scipy": "+Inf"},
+   {"name": "4.5036e+15_0", "args": [4503599627370497.0, 0], "want": 4503599627370497.0, "ref": "exact"},
+   {"name": "0.5_0", "args": [0.49999999999999994, 0], "want": 0.0, "ref": "exact"},
+   {"name": "-0_1", "args": [-0.0, 1], "want": -0.0, "ref": "exact"},
+   {"name": "1.5_20", "args": [1.5, 20], "want": 1.5, "ref": "exact"}
+  ]},
+  {"function": "Ncr", "rows": [
+   {"name": "n5_r2", "args": [5, 2], "want": 10, "ref": "math.comb (scipy.special.comb(exact=True))"},
+   {"name": "n10_r0", "args": [10, 0], "want": 1, "ref": "math.comb (scipy.special.comb(exact=True))"},
+   {"name": "n10_r10", "args": [10, 10], "want": 1, "ref": "math.comb (scipy.special.comb(exact=True))"},
+   {"name": "n52_r5", "args": [52, 5], "want": 2598960, "ref": "math.comb (scipy.special.comb(exact=True))"},
+   {"name": "n60_r30", "args": [60, 30], "want": 118264581564861424, "ref": "math.comb (scipy.special.comb(exact=True))"},
+   {"name": "n66_r33", "args": [66, 33], "want": 7219428434016265740, "ref": "math.comb (scipy.special.comb(exact=True))"},
+   {"name": "n67_r33", "args": [67, 33], "want": 9223372036854775807, "ref": "convention", "note": "saturates at math.MaxInt when the coefficient does not fit in an int (64-bit platforms)"},
+   {"name": "n68_r34", "args": [68, 34], "want": 9223372036854775807, "ref": "convention", "note": "saturates at math.MaxInt when the coefficient does not fit in an int (64-bit platforms)"},
+   {"name": "n100_r50", "args": [100, 50], "want": 9223372036854775807, "ref": "convention", "note": "saturates at math.MaxInt when the coefficient does not fit in an int (64-bit platforms)"},
+   {"name": "n1000_r3", "args": [1000, 3], "want": 166167000, "ref": "math.comb (scipy.special.comb(exact=True))"},
+   {"name": "n5_r6", "args": [5, 6], "want": 0, "ref": "convention", "note": "no selection exists; Ncr has no error return in v0.x"},
+   {"name": "n5_r-1", "args": [5, -1], "want": 0, "ref": "convention", "note": "no selection exists; Ncr has no error return in v0.x"},
+   {"name": "n0_r0", "args": [0, 0], "want": 1, "ref": "math.comb (scipy.special.comb(exact=True))"},
+   {"name": "n-1_r0", "args": [-1, 0], "want": 0, "ref": "convention", "note": "no selection exists; Ncr has no error return in v0.x"},
+   {"name": "n4611686018427387904_r1", "args": [4611686018427387904, 1], "want": 4611686018427387904, "ref": "math.comb (scipy.special.comb(exact=True))"}
+  ]}
+ ]
+}

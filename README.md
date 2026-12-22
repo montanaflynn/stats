@@ -221,6 +221,16 @@ To make things as seamless as possible please also consider the following steps:
 - Keep 100% code coverage. CI fails if any statement is uncovered, on amd64 or arm64 (you can check locally with `make coverage`)
 - Squash commits into single units of work with `git rebase -i new-feature`
 
+### Reference tests
+
+`reference_test.go` checks every exported function against expected values in `testdata/reference/`, written by [`scripts/gen_reference.py`](scripts/gen_reference.py) from numpy, scipy, mpmath and exact arithmetic. Each row says which reference it used, and rows where this package differs from numpy or scipy on purpose say why. When you add a function or change a result on purpose, update the script and regenerate the data with [uv](https://docs.astral.sh/uv/):
+
+```
+uv run --with numpy --with scipy --with mpmath python -I scripts/gen_reference.py
+```
+
+Rows that fail because of a known bug are listed in `refKnownFailures` and skipped. A fix that makes one pass must remove it from the list.
+
 ### Commit messages and PR titles
 
 Commit messages and PR titles follow the [Conventional Commits](https://www.conventionalcommits.org/) format with an imperative subject that describes the change (not the bug):
