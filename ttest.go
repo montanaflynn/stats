@@ -118,10 +118,11 @@ func regIncBeta(a, b, x, y float64) float64 {
 // regIncBeta guarantees.
 func regIncBetaCF(a, b, x float64) float64 {
 	// Use Lentz's continued fraction algorithm
+	f := 1.0
 	c := 1.0
 	d := clampTiny(1.0 - (a+b)*x/(a+1))
 	d = 1.0 / d
-	f := d
+	f = d
 
 	for i := 1; i <= 200; i++ {
 		m := float64(i)
