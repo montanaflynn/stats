@@ -4,9 +4,10 @@ package stats
 func Mode(input Float64Data) (mode []float64, err error) {
 	// Return the input if there's only one number
 	l := input.Len()
-	if l == 1 {
+	switch l {
+	case 1:
 		return input, nil
-	} else if l == 0 {
+	case 0:
 		return nil, EmptyInputErr
 	}
 
