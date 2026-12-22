@@ -19,6 +19,11 @@ import (
 // weights sit on different values it returns the smallest of them
 // instead of ErrBounds.
 //
+// A cumulative weight within rounding error of p% counts as reaching it,
+// so on an exact boundary the result can differ from NumPy's by one
+// rank: the 99.9th percentile of 1 through 1000 with equal weights is
+// 999 here and 1000 in NumPy.
+//
 // The data and weights slices must be the same length. Weights must be
 // non-negative and at least one weight must be positive. The percent
 // parameter must be in the range (0, 100]. If the data or the
