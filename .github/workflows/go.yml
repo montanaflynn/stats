@@ -54,7 +54,9 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: stable
+          # Pinned so a new Go release can't break lint, which is required.
+          # Update it together with the golangci-lint version below.
+          go-version: "1.27"
           cache: false
 
       - name: Check formatting
@@ -115,11 +117,12 @@ jobs:
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
-  # Single status for branch protection, which requires a check named "tests"
+  # Single status for branch protection, which requires a check named
+  # "tests": it passes only when every test job and lint pass
   tests:
     name: tests
     if: always()
-    needs: test
+    needs: [test, lint]
     runs-on: ubuntu-latest
     steps:
-      - run: test "${{ needs.test.result }}" = success
+      - run: test "${{ needs.test.result }}" = success && test "${{ needs.lint.result }}" = success
