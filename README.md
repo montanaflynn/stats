@@ -219,6 +219,7 @@ To make things as seamless as possible please also consider the following steps:
 - Update `examples/functions/main.go` with a simple example of the new feature
 - Update `README.md` documentation section with any new exported API
 - Keep 100% code coverage. CI fails if any statement is uncovered, on amd64 or arm64 (you can check locally with `make coverage`)
+- Benchmarks must store their results in `benchmarkSink`, so the compiler can't skip the work. Pull requests get a benchmark comparison with the base branch in the summary of the Benchmarks check
 - Squash commits into single units of work with `git rebase -i new-feature`
 
 ### Reference tests
