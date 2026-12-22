@@ -78,7 +78,10 @@ func Percentile(input Float64Data, percent float64) (percentile float64, err err
 }
 
 // PercentileNearestRank finds the relative standing in a slice of floats using the Nearest Rank method.
-// If the input contains a NaN the result is NaN.
+// It returns the value at rank ceil(n * percent / 100), or the smallest value when
+// that rank is 0. A rank within rounding error of an integer counts as that integer,
+// so 64.4 percent of 250 values is rank 161, as with PercentileWeighted and equal
+// weights. If the input contains a NaN the result is NaN.
 func PercentileNearestRank(input Float64Data, percent float64) (percentile float64, err error) {
 
 	// Find the length of items in the slice
@@ -107,8 +110,11 @@ func PercentileNearestRank(input Float64Data, percent float64) (percentile float
 		return c[il-1], nil
 	}
 
-	// Find ordinal ranking
-	or := int(math.Ceil(float64(il) * percent / 100))
+	// Find the ordinal rank, ceil(n * percent / 100). The product rounds,
+	// so a rank that is exactly an integer can land just above it: 64.4%
+	// of 250 is 161, but the product comes out a few ulps over and gave
+	// 162. Lowering it by 4 ulps absorbs that, as PercentileWeighted does.
+	or := int(math.Ceil(float64(il) * percent / 100 * (1 - 4*0x1p-52)))
 
 	// Return the item that is in the place of the ordinal rank
 	if or == 0 {
