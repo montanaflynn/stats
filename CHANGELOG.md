@@ -17,6 +17,20 @@
 
 
 
+
+<a name="v0.16.2"></a>
+## [v0.16.2] - 2026-12-21
+### Fix
+- Correct off-by-one ranks in PercentileNearestRank ([#191](https://github.com/montanaflynn/stats/issues/191))
+- Correct off-by-one ranks in PercentileWeighted ([#189](https://github.com/montanaflynn/stats/issues/189))
+
+### CI
+- Run lint on stable Go instead of a pinned version ([#195](https://github.com/montanaflynn/stats/issues/195))
+- Require lint to pass before merging ([#194](https://github.com/montanaflynn/stats/issues/194))
+- Check coverage in CI instead of Codecov ([#193](https://github.com/montanaflynn/stats/issues/193))
+- Add lint and PR title checks ([#190](https://github.com/montanaflynn/stats/issues/190))
+
+
 <a name="v0.16.1"></a>
 ## [v0.16.1] - 2026-12-20
 ### Fix
@@ -723,7 +737,8 @@
 - Merge pull request [#4](https://github.com/montanaflynn/stats/issues/4) from saromanov/sample
 
 
-[Unreleased]: https://github.com/montanaflynn/stats/compare/v0.16.1...HEAD
+[Unreleased]: https://github.com/montanaflynn/stats/compare/v0.16.2...HEAD
+[v0.16.2]: https://github.com/montanaflynn/stats/compare/v0.16.1...v0.16.2
 [v0.16.1]: https://github.com/montanaflynn/stats/compare/v0.16.0...v0.16.1
 [v0.16.0]: https://github.com/montanaflynn/stats/compare/v0.15.0...v0.16.0
 [v0.15.0]: https://github.com/montanaflynn/stats/compare/v0.14.0...v0.15.0
