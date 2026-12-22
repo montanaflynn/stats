@@ -260,8 +260,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 [action-url]: https://github.com/montanaflynn/stats/actions
 [action-svg]: https://img.shields.io/github/actions/workflow/status/montanaflynn/stats/go.yml
 
-[coverage-url]: https://github.com/montanaflynn/stats/actions/workflows/go.yml
-[coverage-svg]: https://img.shields.io/badge/coverage-100%25-brightgreen.svg
+[coverage-url]: https://montanaflynn.github.io/stats/
+[coverage-svg]: https://img.shields.io/endpoint?url=https%3A%2F%2Fmontanaflynn.github.io%2Fstats%2Fcoverage.json
 
 [pkggodev-url]: https://pkg.go.dev/github.com/montanaflynn/stats
 [pkggodev-svg]: https://gistcdn.githack.com/montanaflynn/b02f1d78d8c0de8435895d7e7cd0d473/raw/17f2a5a69f1323ecd42c00e0683655da96d9ecc8/badge.svg
