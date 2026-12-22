@@ -68,7 +68,7 @@ func TestMeanOverflow(t *testing.T) {
 
 func BenchmarkMeanSmallFloatSlice(b *testing.B) {
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.Mean(makeFloatSlice(5))
+		benchmarkSink, _ = stats.Mean(makeFloatSlice(5))
 	}
 }
 
@@ -76,7 +76,7 @@ func BenchmarkMeanLargeFloatSlice(b *testing.B) {
 	lf := makeFloatSlice(100000)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.Mean(lf)
+		benchmarkSink, _ = stats.Mean(lf)
 	}
 }
 

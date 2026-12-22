@@ -46,7 +46,8 @@ func TestMode(t *testing.T) {
 
 func BenchmarkModeSmallFloatSlice(b *testing.B) {
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.Mode(makeFloatSlice(5))
+		m, _ := stats.Mode(makeFloatSlice(5))
+		benchmarkSink = float64(len(m))
 	}
 }
 
@@ -54,7 +55,8 @@ func BenchmarkModeSmallRandFloatSlice(b *testing.B) {
 	lf := makeRandFloatSlice(5)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.Mode(lf)
+		m, _ := stats.Mode(lf)
+		benchmarkSink = float64(len(m))
 	}
 }
 
@@ -62,7 +64,8 @@ func BenchmarkModeLargeFloatSlice(b *testing.B) {
 	lf := makeFloatSlice(100000)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.Mode(lf)
+		m, _ := stats.Mode(lf)
+		benchmarkSink = float64(len(m))
 	}
 }
 
@@ -70,6 +73,7 @@ func BenchmarkModeLargeRandFloatSlice(b *testing.B) {
 	lf := makeRandFloatSlice(100000)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.Mode(lf)
+		m, _ := stats.Mode(lf)
+		benchmarkSink = float64(len(m))
 	}
 }

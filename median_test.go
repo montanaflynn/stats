@@ -37,7 +37,7 @@ func TestMedian(t *testing.T) {
 
 func BenchmarkMedianSmallFloatSlice(b *testing.B) {
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.Median(makeFloatSlice(5))
+		benchmarkSink, _ = stats.Median(makeFloatSlice(5))
 	}
 }
 
@@ -45,7 +45,7 @@ func BenchmarkMedianLargeFloatSlice(b *testing.B) {
 	lf := makeFloatSlice(100000)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.Median(lf)
+		benchmarkSink, _ = stats.Median(lf)
 	}
 }
 

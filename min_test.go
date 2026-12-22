@@ -41,7 +41,7 @@ func TestMin(t *testing.T) {
 func BenchmarkMinSmallFloatSlice(b *testing.B) {
 	testData := makeFloatSlice(5)
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.Min(testData)
+		benchmarkSink, _ = stats.Min(testData)
 	}
 }
 
@@ -49,7 +49,7 @@ func BenchmarkMinSmallRandFloatSlice(b *testing.B) {
 	testData := makeRandFloatSlice(5)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.Min(testData)
+		benchmarkSink, _ = stats.Min(testData)
 	}
 }
 
@@ -57,7 +57,7 @@ func BenchmarkMinLargeFloatSlice(b *testing.B) {
 	testData := makeFloatSlice(100000)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.Min(testData)
+		benchmarkSink, _ = stats.Min(testData)
 	}
 }
 
@@ -65,6 +65,6 @@ func BenchmarkMinLargeRandFloatSlice(b *testing.B) {
 	testData := makeRandFloatSlice(100000)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.Min(testData)
+		benchmarkSink, _ = stats.Min(testData)
 	}
 }

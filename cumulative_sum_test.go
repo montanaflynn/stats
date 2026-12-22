@@ -40,7 +40,8 @@ func TestCumulativeSum(t *testing.T) {
 
 func BenchmarkCumulativeSumSmallFloatSlice(b *testing.B) {
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.CumulativeSum(makeFloatSlice(5))
+		r, _ := stats.CumulativeSum(makeFloatSlice(5))
+		benchmarkSink = r[len(r)-1]
 	}
 }
 
@@ -48,6 +49,7 @@ func BenchmarkCumulativeSumLargeFloatSlice(b *testing.B) {
 	lf := makeFloatSlice(100000)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.CumulativeSum(lf)
+		r, _ := stats.CumulativeSum(lf)
+		benchmarkSink = r[len(r)-1]
 	}
 }
