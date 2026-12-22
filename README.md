@@ -1,6 +1,6 @@
 # Stats - Golang Statistics Package
 
-[![][action-svg]][action-url] [![][codecov-svg]][codecov-url] [![][pkggodev-svg]][pkggodev-url] [![][license-svg]][license-url]
+[![][action-svg]][action-url] [![][coverage-svg]][coverage-url] [![][pkggodev-svg]][pkggodev-url] [![][license-svg]][license-url]
 
 A well tested and comprehensive Golang statistics library / package / module with no dependencies.
 
@@ -218,7 +218,7 @@ To make things as seamless as possible please also consider the following steps:
 
 - Update `examples/functions/main.go` with a simple example of the new feature
 - Update `README.md` documentation section with any new exported API
-- Keep 100% code coverage (you can check with `make coverage`)
+- Keep 100% code coverage. CI fails if any statement is uncovered, on amd64 or arm64 (you can check locally with `make coverage`)
 - Squash commits into single units of work with `git rebase -i new-feature`
 
 ### Commit messages and PR titles
@@ -260,8 +260,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 [action-url]: https://github.com/montanaflynn/stats/actions
 [action-svg]: https://img.shields.io/github/actions/workflow/status/montanaflynn/stats/go.yml
 
-[codecov-url]: https://app.codecov.io/gh/montanaflynn/stats
-[codecov-svg]: https://img.shields.io/codecov/c/github/montanaflynn/stats?token=wnw8dActnH
+[coverage-url]: https://github.com/montanaflynn/stats/actions/workflows/go.yml
+[coverage-svg]: https://img.shields.io/badge/coverage-100%25-brightgreen.svg
 
 [pkggodev-url]: https://pkg.go.dev/github.com/montanaflynn/stats
 [pkggodev-svg]: https://gistcdn.githack.com/montanaflynn/b02f1d78d8c0de8435895d7e7cd0d473/raw/17f2a5a69f1323ecd42c00e0683655da96d9ecc8/badge.svg

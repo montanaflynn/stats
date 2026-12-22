@@ -33,22 +33,15 @@ jobs:
         if: matrix.go-version != 'stable'
         run: go test
 
-      - name: Run tests with race detector
-        if: matrix.go-version == 'stable' && matrix.os != 'ubuntu-latest'
-        run: go test -race
-
-      - name: Run test with coverage
-        if: matrix.go-version == 'stable' && matrix.os == 'ubuntu-latest'
+      - name: Run tests with race detector and coverage
+        if: matrix.go-version == 'stable'
         run: go test -race -coverprofile=coverage.txt -covermode=atomic
 
-      - name: Upload coverage to Codecov
-        if: matrix.go-version == 'stable' && matrix.os == 'ubuntu-latest'
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: coverage.txt
-          fail_ci_if_error: true
-          verbose: true
+      # Every statement must be covered on both architectures, since some
+      # code paths only run on one of them
+      - name: Check coverage
+        if: matrix.go-version == 'stable'
+        run: scripts/check-coverage.sh coverage.txt
 
   lint:
     name: lint
