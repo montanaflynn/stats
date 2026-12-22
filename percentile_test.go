@@ -157,7 +157,7 @@ func TestPercentileSortSideEffects(t *testing.T) {
 
 func BenchmarkPercentileSmallFloatSlice(b *testing.B) {
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.Percentile(makeFloatSlice(5), 50)
+		benchmarkSink, _ = stats.Percentile(makeFloatSlice(5), 50)
 	}
 }
 
@@ -165,7 +165,7 @@ func BenchmarkPercentileLargeFloatSlice(b *testing.B) {
 	lf := makeFloatSlice(100000)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.Percentile(lf, 50)
+		benchmarkSink, _ = stats.Percentile(lf, 50)
 	}
 }
 

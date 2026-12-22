@@ -120,7 +120,8 @@ func BenchmarkDiffLargeFloatSlice(b *testing.B) {
 	lf := makeFloatSlice(100000)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.Diff(lf)
+		r, _ := stats.Diff(lf)
+		benchmarkSink = r[len(r)-1]
 	}
 }
 
@@ -128,6 +129,7 @@ func BenchmarkPercentChangeLargeFloatSlice(b *testing.B) {
 	lf := makeFloatSlice(100000)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.PercentChange(lf)
+		r, _ := stats.PercentChange(lf)
+		benchmarkSink = r[len(r)-1]
 	}
 }
