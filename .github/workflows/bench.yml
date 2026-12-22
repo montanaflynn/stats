@@ -1,0 +1,72 @@
+# Compares the benchmarks of a pull request with its base branch and warns
+# about slowdowns in the job summary. It never fails: CI timing is noisy, so
+# a warning is a hint to check locally.
+#
+# This runs the pull request's code, so it uses pull_request (never
+# pull_request_target) with a read-only token and no secrets.
+name: Benchmarks
+on:
+  pull_request:
+    paths:
+      - "**.go"
+      - "go.mod"
+      - "scripts/bench-compare.sh"
+      - ".github/workflows/bench.yml"
+permissions:
+  contents: read
+concurrency:
+  group: benchmarks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # Slowdowns can be arch-specific: the math package has assembly for
+        # some functions, and arm64 fuses multiply-adds where amd64 does not
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    steps:
+      # The default ref is the merge of the pull request into its base, and
+      # its first parent is the base. Comparing the two measures only the
+      # pull request's changes, even when its branch is behind the base.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          path: head
+          persist-credentials: false
+
+      # The remaining steps only report, so none of them fails the job
+      - name: Check out the base
+        continue-on-error: true
+        run: git -C head worktree add --detach ../base HEAD^1
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Install benchstat
+        continue-on-error: true
+        run: go install golang.org/x/perf/cmd/benchstat@v0.0.0-20261209194708-331cfee220ce
+
+      - name: Compare benchmarks
+        continue-on-error: true
+        env:
+          BENCH_COUNT: 6
+          BENCH_TIME: 100ms
+          BENCH_THRESHOLD: 35
+        run: head/scripts/bench-compare.sh base head results
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: benchmarks-${{ runner.arch }}-${{ github.run_attempt }}
+          path: |
+            results/*.txt
+            results/*.csv
+          if-no-files-found: ignore
+          retention-days: 14
