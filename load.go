@@ -3,10 +3,22 @@ package stats
 import (
 	"bufio"
 	"io"
+	"reflect"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
 )
+
+// sortedIntKeys returns the keys of a map[int]T in increasing order
+func sortedIntKeys(m interface{}) []int {
+	keys := make([]int, 0, reflect.ValueOf(m).Len())
+	for _, k := range reflect.ValueOf(m).MapKeys() {
+		keys = append(keys, int(k.Int()))
+	}
+	sort.Ints(keys)
+	return keys
+}
 
 // LoadRawData parses and converts a slice of mixed data types to floats
 func LoadRawData(raw interface{}) (f Float64Data) {
@@ -86,61 +98,61 @@ func LoadRawData(raw interface{}) (f Float64Data) {
 			r = append(r, v)
 		}
 	case map[int]int:
-		for i := 0; i < len(t); i++ {
+		for _, i := range sortedIntKeys(t) {
 			s = append(s, float64(t[i]))
 		}
 		return s
 	case map[int]int8:
-		for i := 0; i < len(t); i++ {
+		for _, i := range sortedIntKeys(t) {
 			s = append(s, float64(t[i]))
 		}
 		return s
 	case map[int]int16:
-		for i := 0; i < len(t); i++ {
+		for _, i := range sortedIntKeys(t) {
 			s = append(s, float64(t[i]))
 		}
 		return s
 	case map[int]int32:
-		for i := 0; i < len(t); i++ {
+		for _, i := range sortedIntKeys(t) {
 			s = append(s, float64(t[i]))
 		}
 		return s
 	case map[int]int64:
-		for i := 0; i < len(t); i++ {
+		for _, i := range sortedIntKeys(t) {
 			s = append(s, float64(t[i]))
 		}
 		return s
 	case map[int]string:
-		for i := 0; i < len(t); i++ {
+		for _, i := range sortedIntKeys(t) {
 			r = append(r, t[i])
 		}
 	case map[int]uint:
-		for i := 0; i < len(t); i++ {
+		for _, i := range sortedIntKeys(t) {
 			s = append(s, float64(t[i]))
 		}
 		return s
 	case map[int]uint8:
-		for i := 0; i < len(t); i++ {
+		for _, i := range sortedIntKeys(t) {
 			s = append(s, float64(t[i]))
 		}
 		return s
 	case map[int]uint16:
-		for i := 0; i < len(t); i++ {
+		for _, i := range sortedIntKeys(t) {
 			s = append(s, float64(t[i]))
 		}
 		return s
 	case map[int]uint32:
-		for i := 0; i < len(t); i++ {
+		for _, i := range sortedIntKeys(t) {
 			s = append(s, float64(t[i]))
 		}
 		return s
 	case map[int]uint64:
-		for i := 0; i < len(t); i++ {
+		for _, i := range sortedIntKeys(t) {
 			s = append(s, float64(t[i]))
 		}
 		return s
 	case map[int]bool:
-		for i := 0; i < len(t); i++ {
+		for _, i := range sortedIntKeys(t) {
 			if t[i] {
 				s = append(s, 1.0)
 			} else {
@@ -149,12 +161,12 @@ func LoadRawData(raw interface{}) (f Float64Data) {
 		}
 		return s
 	case map[int]float64:
-		for i := 0; i < len(t); i++ {
+		for _, i := range sortedIntKeys(t) {
 			s = append(s, t[i])
 		}
 		return s
 	case map[int]time.Duration:
-		for i := 0; i < len(t); i++ {
+		for _, i := range sortedIntKeys(t) {
 			r = append(r, t[i])
 		}
 	case string:

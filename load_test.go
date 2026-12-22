@@ -152,6 +152,66 @@ var allTestData = []struct {
 		stats.Float64Data{-843.0, 923.0, -9223372036854776000.0, 9223372036854776000.0, 9223372036854776000.0},
 	},
 	{
+		map[int]bool{1: true, 5: true},
+		stats.Float64Data{1.0, 1.0},
+	},
+	{
+		map[int]float64{1: 10, 2: 30},
+		stats.Float64Data{10.0, 30.0},
+	},
+	{
+		map[int]float64{-2: 1.5, 7: 3.5, 0: 2.5},
+		stats.Float64Data{1.5, 2.5, 3.5},
+	},
+	{
+		map[int]time.Duration{3: 5, 1: 4},
+		stats.Float64Data{4.0, 5.0},
+	},
+	{
+		map[int]string{10: "2", 4: "1"},
+		stats.Float64Data{1.0, 2.0},
+	},
+	{
+		map[int]uint{1: 10, 20: 30},
+		stats.Float64Data{10.0, 30.0},
+	},
+	{
+		map[int]uint8{1: 10, 20: 30},
+		stats.Float64Data{10.0, 30.0},
+	},
+	{
+		map[int]uint16{1: 10, 20: 30},
+		stats.Float64Data{10.0, 30.0},
+	},
+	{
+		map[int]uint32{1: 10, 20: 30},
+		stats.Float64Data{10.0, 30.0},
+	},
+	{
+		map[int]uint64{1: 10, 20: 30},
+		stats.Float64Data{10.0, 30.0},
+	},
+	{
+		map[int]int{1: 10, 20: 30},
+		stats.Float64Data{10.0, 30.0},
+	},
+	{
+		map[int]int8{1: 10, 20: 30},
+		stats.Float64Data{10.0, 30.0},
+	},
+	{
+		map[int]int16{1: 10, 20: 30},
+		stats.Float64Data{10.0, 30.0},
+	},
+	{
+		map[int]int32{1: 10, 20: 30},
+		stats.Float64Data{10.0, 30.0},
+	},
+	{
+		map[int]int64{1: 10, 20: 30},
+		stats.Float64Data{10.0, 30.0},
+	},
+	{
 		"1\n\n2 3.3\n  4.4",
 		stats.Float64Data{1.0, 2, 3.3, 4.4},
 	},
