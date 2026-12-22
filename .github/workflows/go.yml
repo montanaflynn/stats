@@ -54,9 +54,9 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          # Pinned so a new Go release can't break lint, which is required.
-          # Update it together with the golangci-lint version below.
-          go-version: "1.27"
+          # A new Go release can need a newer golangci-lint before lint
+          # passes again; update the version below when that happens.
+          go-version: stable
           cache: false
 
       - name: Check formatting
