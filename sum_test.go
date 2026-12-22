@@ -40,7 +40,7 @@ func TestSum(t *testing.T) {
 
 func BenchmarkSumSmallFloatSlice(b *testing.B) {
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.Sum(makeFloatSlice(5))
+		benchmarkSink, _ = stats.Sum(makeFloatSlice(5))
 	}
 }
 
@@ -48,6 +48,6 @@ func BenchmarkSumLargeFloatSlice(b *testing.B) {
 	lf := makeFloatSlice(100000)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.Sum(lf)
+		benchmarkSink, _ = stats.Sum(lf)
 	}
 }

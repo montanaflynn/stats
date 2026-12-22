@@ -122,7 +122,8 @@ func TestFloat64DataHistogram(t *testing.T) {
 
 func BenchmarkHistogramSmallFloatSlice(b *testing.B) {
 	for i := 0; i < b.N; i++ {
-		_, _, _ = stats.Histogram(makeFloatSlice(5), 3)
+		counts, _, _ := stats.Histogram(makeFloatSlice(5), 3)
+		benchmarkSink = float64(counts[0])
 	}
 }
 
@@ -130,6 +131,7 @@ func BenchmarkHistogramLargeFloatSlice(b *testing.B) {
 	lf := makeFloatSlice(100000)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _, _ = stats.Histogram(lf, 10)
+		counts, _, _ := stats.Histogram(lf, 10)
+		benchmarkSink = float64(counts[0])
 	}
 }

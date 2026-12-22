@@ -40,7 +40,7 @@ func TestMax(t *testing.T) {
 
 func BenchmarkMaxSmallFloatSlice(b *testing.B) {
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.Max(makeFloatSlice(5))
+		benchmarkSink, _ = stats.Max(makeFloatSlice(5))
 	}
 }
 
@@ -48,6 +48,6 @@ func BenchmarkMaxLargeFloatSlice(b *testing.B) {
 	lf := makeFloatSlice(100000)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.Max(lf)
+		benchmarkSink, _ = stats.Max(lf)
 	}
 }

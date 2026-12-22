@@ -246,12 +246,13 @@ func TestEntropyMethod(t *testing.T) {
 func BenchmarkRegularAPI(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		data := []float64{-10, -7, -3.11, 5, 1.1, 2, 3, 4.20, 5, 18}
-		_, _ = stats.Min(data)
-		_, _ = stats.Max(data)
-		_, _ = stats.Sum(data)
-		_, _ = stats.Mean(data)
-		_, _ = stats.Median(data)
-		_, _ = stats.Mode(data)
+		lo, _ := stats.Min(data)
+		hi, _ := stats.Max(data)
+		sum, _ := stats.Sum(data)
+		mean, _ := stats.Mean(data)
+		median, _ := stats.Median(data)
+		mode, _ := stats.Mode(data)
+		benchmarkSink = lo + hi + sum + mean + median + float64(len(mode))
 	}
 }
 
@@ -261,12 +262,13 @@ func BenchmarkRegularAPI(b *testing.B) {
 func BenchmarkMethodsAPI(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		data := stats.Float64Data{-10, -7, -3.11, 5, 1.1, 2, 3, 4.20, 5, 18}
-		_, _ = data.Min()
-		_, _ = data.Max()
-		_, _ = data.Sum()
-		_, _ = data.Mean()
-		_, _ = data.Median()
-		_, _ = data.Mode()
+		lo, _ := data.Min()
+		hi, _ := data.Max()
+		sum, _ := data.Sum()
+		mean, _ := data.Mean()
+		median, _ := data.Median()
+		mode, _ := data.Mode()
+		benchmarkSink = lo + hi + sum + mean + median + float64(len(mode))
 	}
 }
 

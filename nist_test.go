@@ -659,9 +659,10 @@ func TestNistSum(t *testing.T) {
 }
 
 func bench(d stats.Float64Data) {
-	_, _ = stats.Mean(d)
-	_, _ = stats.StdDevS(d)
-	_, _ = stats.AutoCorrelation(d, 1)
+	mean, _ := stats.Mean(d)
+	sdev, _ := stats.StdDevS(d)
+	acorr, _ := stats.AutoCorrelation(d, 1)
+	benchmarkSink = mean + sdev + acorr
 }
 
 func BenchmarkNistLew(b *testing.B) {

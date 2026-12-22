@@ -142,7 +142,8 @@ func TestCumulativeDoesNotMutateInput(t *testing.T) {
 
 func BenchmarkCumulativeProductSmallFloatSlice(b *testing.B) {
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.CumulativeProduct(makeFloatSlice(5))
+		r, _ := stats.CumulativeProduct(makeFloatSlice(5))
+		benchmarkSink = r[len(r)-1]
 	}
 }
 
@@ -150,13 +151,15 @@ func BenchmarkCumulativeProductLargeFloatSlice(b *testing.B) {
 	lf := makeFloatSlice(100000)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.CumulativeProduct(lf)
+		r, _ := stats.CumulativeProduct(lf)
+		benchmarkSink = r[len(r)-1]
 	}
 }
 
 func BenchmarkCumulativeMaxSmallFloatSlice(b *testing.B) {
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.CumulativeMax(makeFloatSlice(5))
+		r, _ := stats.CumulativeMax(makeFloatSlice(5))
+		benchmarkSink = r[len(r)-1]
 	}
 }
 
@@ -164,13 +167,15 @@ func BenchmarkCumulativeMaxLargeFloatSlice(b *testing.B) {
 	lf := makeFloatSlice(100000)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.CumulativeMax(lf)
+		r, _ := stats.CumulativeMax(lf)
+		benchmarkSink = r[len(r)-1]
 	}
 }
 
 func BenchmarkCumulativeMinSmallFloatSlice(b *testing.B) {
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.CumulativeMin(makeFloatSlice(5))
+		r, _ := stats.CumulativeMin(makeFloatSlice(5))
+		benchmarkSink = r[len(r)-1]
 	}
 }
 
@@ -178,6 +183,7 @@ func BenchmarkCumulativeMinLargeFloatSlice(b *testing.B) {
 	lf := makeFloatSlice(100000)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.CumulativeMin(lf)
+		r, _ := stats.CumulativeMin(lf)
+		benchmarkSink = r[len(r)-1]
 	}
 }
