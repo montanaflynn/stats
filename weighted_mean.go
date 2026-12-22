@@ -35,6 +35,31 @@ func WeightedMean(data, weights Float64Data) (float64, error) {
 
 	mean := weightedSum / totalWeight
 
+	// Very small weights can underflow the products even when the mean
+	// is representable. Normalize the weights before multiplying, and
+	// scale the data up when its own magnitude is small.
+	if math.Abs(weightedSum) < smallestNormal && totalWeight < 1 {
+		e := unitExponent(weights)
+		total := 0.0
+		for _, w := range weights {
+			total += math.Ldexp(w, -e)
+		}
+		peak := 0.0
+		for i, v := range data {
+			if weights[i] > 0 {
+				peak = math.Max(peak, math.Abs(v))
+			}
+		}
+		_, p := math.Frexp(peak)
+		k := -p
+		if k < 0 {
+			k = 0
+		} else if k > 1023 {
+			k = 1023
+		}
+		return shareMean(data, weights, e, total, k), nil
+	}
+
 	// Products or sums of finite values near math.MaxFloat64 can overflow
 	// even though the mean cannot. Weight half of each value by its share
 	// of the total instead, with the weights scaled down by a power of two
@@ -73,6 +98,9 @@ func shareMean(data, weights Float64Data, e int, total float64, k int) float64 {
 	scale := math.Ldexp(1, k)
 	sum, lo, hi := 0.0, math.Inf(1), math.Inf(-1)
 	for i := range data {
+		if weights[i] == 0 && !math.IsNaN(data[i]) && !math.IsInf(data[i], 0) {
+			continue
+		}
 		if weights[i] > 0 {
 			lo = math.Min(lo, data[i]*scale)
 			hi = math.Max(hi, data[i]*scale)
