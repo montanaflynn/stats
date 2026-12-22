@@ -201,8 +201,21 @@ func TestMinkowskiDistanceEuclidean(t *testing.T) {
 	}
 }
 
-// benchmarkSink keeps benchmarked results alive, so the compiler can't
-// discard the work of an inlined call.
+// benchmarkSink keeps benchmarked results alive. Every benchmark stores
+// its result here, and TestBenchmarksWriteSink checks that it does.
+//
+// In a "for i := 0; i < b.N; i++" loop, the compiler can inline a call
+// whose result is never used and then delete its work, so the benchmark
+// times an empty loop. Before this was enforced, BenchmarkSumLargeFloatSlice
+// reported 0.29 ns per element, faster than one float addition; it takes
+// 0.80 ns when the sum is kept. See https://go.dev/issue/16684 and
+// https://dave.cheney.net/2013/06/30/how-to-write-benchmarks-in-go.
+//
+// Go 1.24 added testing.B.Loop, and the compiler keeps the calls inside a
+// "for b.Loop()" loop (https://go.dev/blog/testing-b-loop). Once go.mod
+// requires Go 1.24 or later, the benchmarks can use b.Loop and this
+// variable and its test can go. Until then, CI runs Go 1.17, which has no
+// b.Loop.
 var benchmarkSink float64
 
 func BenchmarkEuclideanDistance(b *testing.B) {

@@ -135,18 +135,20 @@ func TestFloat64DataArgMaxArgMinRangeMethods(t *testing.T) {
 
 func BenchmarkArgMaxSmallFloatSlice(b *testing.B) {
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.ArgMax(makeFloatSlice(5))
+		idx, _ := stats.ArgMax(makeFloatSlice(5))
+		benchmarkSink = float64(idx)
 	}
 }
 
 func BenchmarkArgMinSmallFloatSlice(b *testing.B) {
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.ArgMin(makeFloatSlice(5))
+		idx, _ := stats.ArgMin(makeFloatSlice(5))
+		benchmarkSink = float64(idx)
 	}
 }
 
 func BenchmarkRangeSmallFloatSlice(b *testing.B) {
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.Range(makeFloatSlice(5))
+		benchmarkSink, _ = stats.Range(makeFloatSlice(5))
 	}
 }

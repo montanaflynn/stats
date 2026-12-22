@@ -84,6 +84,6 @@ func BenchmarkKendallTau(b *testing.B) {
 	s1 := []float64{2.0, 47.4, 42.0, 10.8, 60.1, 1.7, 64.0, 63.1, 1.0, 1.4, 7.9, 0.3, 3.9, 0.3, 6.7}
 	s2 := []float64{22.6, 8.3, 44.4, 11.9, 24.6, 0.6, 5.7, 41.6, 0.0, 0.6, 6.7, 3.8, 1.0, 1.2, 1.4}
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.KendallTau(s1, s2)
+		benchmarkSink, _ = stats.KendallTau(s1, s2)
 	}
 }

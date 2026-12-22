@@ -156,7 +156,8 @@ func TestFloat64DataMovingStdDev(t *testing.T) {
 
 func BenchmarkMovingAverageSmallFloatSlice(b *testing.B) {
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.MovingAverage(makeFloatSlice(5), 3)
+		r, _ := stats.MovingAverage(makeFloatSlice(5), 3)
+		benchmarkSink = r[len(r)-1]
 	}
 }
 
@@ -164,6 +165,7 @@ func BenchmarkMovingAverageLargeFloatSlice(b *testing.B) {
 	lf := makeFloatSlice(100000)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.MovingAverage(lf, 100)
+		r, _ := stats.MovingAverage(lf, 100)
+		benchmarkSink = r[len(r)-1]
 	}
 }
