@@ -1049,7 +1049,7 @@ is NaN.
 
 
 
-## <a name="PercentileWeighted">func</a> [PercentileWeighted](/percentile_weighted.go?s=1344:1443#L31)
+## <a name="PercentileWeighted">func</a> [PercentileWeighted](/percentile_weighted.go?s=1592:1691#L36)
 ``` go
 func PercentileWeighted(data, weights Float64Data, percent float64) (percentile float64, err error)
 ```
@@ -1066,6 +1066,11 @@ is within 1e-10 of the target, weights that add up past
 math.MaxFloat64 can give it a different value, and where infinite
 weights sit on different values it returns the smallest of them
 instead of ErrBounds.
+
+A cumulative weight within rounding error of p% counts as reaching it,
+so on an exact boundary the result can differ from NumPy's by one
+rank: the 99.9th percentile of 1 through 1000 with equal weights is
+999 here and 1000 in NumPy.
 
 The data and weights slices must be the same length. Weights must be
 non-negative and at least one weight must be positive. The percent

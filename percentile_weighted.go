@@ -19,6 +19,11 @@ import (
 // weights sit on different values it returns the smallest of them
 // instead of ErrBounds.
 //
+// A cumulative weight within rounding error of p% counts as reaching it,
+// so on an exact boundary the result can differ from NumPy's by one
+// rank: the 99.9th percentile of 1 through 1000 with equal weights is
+// 999 here and 1000 in NumPy.
+//
 // The data and weights slices must be the same length. Weights must be
 // non-negative and at least one weight must be positive. The percent
 // parameter must be in the range (0, 100]. If the data or the
@@ -105,13 +110,24 @@ func PercentileWeighted(data, weights Float64Data, percent float64) (percentile 
 	})
 
 	// Find the smallest value with a positive weight where the cumulative
-	// weight reaches the target. A zero weight can only reach it when the
-	// target underflows to 0, and it has no share of the distribution.
-	target := (percent / 100) * totalWeight
+	// share of the total weight reaches the target. A zero weight can only
+	// reach it when the target underflows to 0, and it has no share of the
+	// distribution.
+	//
+	// percent/100 and the running sums round, so a share that is exactly
+	// p% can land a few ulps below the target: 7/100 rounds up, and with
+	// unit weights on 1..100 the 7th value came back as 8. Lowering the
+	// target by 4 ulps absorbs that rounding, as R's fuzz in quantile
+	// does. At 100 the target is kept at 1 so the largest value is never
+	// skipped.
+	target := percent / 100
+	if percent < 100 {
+		target *= 1 - 4*0x1p-52
+	}
 	cumWeight := 0.0
 	for i := 0; i < l; i++ {
 		cumWeight += pairs[i].weight
-		if cumWeight >= target && pairs[i].weight > 0 {
+		if cumWeight/totalWeight >= target && pairs[i].weight > 0 {
 			return pairs[i].value, nil
 		}
 	}
