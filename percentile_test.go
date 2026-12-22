@@ -227,9 +227,51 @@ func TestPercentileNearestRank(t *testing.T) {
 
 }
 
+func TestPercentileNearestRankFractionalPercent(t *testing.T) {
+	// Percents in steps of 0.1 on 1..n: the rank is ceil(k*n/1000) for
+	// p = k/10. The product n*p/100 rounds, and 64.4% of 250 gave 162.
+	for n := 1; n <= 150; n++ {
+		data := make(stats.Float64Data, n)
+		for i := range data {
+			data[i] = float64(i + 1)
+		}
+		for k := 1; k <= 1000; k++ {
+			want := float64((k*n + 999) / 1000)
+			got, err := stats.PercentileNearestRank(data, float64(k)/10)
+			if err != nil || got != want {
+				t.Fatalf("n=%d p=%v: got (%v, %v), want %v", n, float64(k)/10, got, err, want)
+			}
+		}
+	}
+
+	for _, c := range []struct {
+		n       int
+		percent float64
+		want    float64
+	}{
+		{250, 64.4, 161},  // 64.4% of 250 is 161 exactly
+		{1000, 99.9, 999}, // 99.9% of 1000 is 999 exactly
+	} {
+		data := make(stats.Float64Data, c.n)
+		weights := make(stats.Float64Data, c.n)
+		for i := range data {
+			data[i], weights[i] = float64(i+1), 1
+		}
+		got, err := stats.PercentileNearestRank(data, c.percent)
+		if err != nil || got != c.want {
+			t.Errorf("1..%d p=%v: got (%v, %v), want %v", c.n, c.percent, got, err, c.want)
+		}
+		// Equal weights give the same rank
+		w, _ := stats.PercentileWeighted(data, weights, c.percent)
+		if w != got {
+			t.Errorf("1..%d p=%v: PercentileWeighted gave %v, PercentileNearestRank %v", c.n, c.percent, w, got)
+		}
+	}
+}
+
 func BenchmarkPercentileNearestRankSmallFloatSlice(b *testing.B) {
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.PercentileNearestRank(makeFloatSlice(5), 50)
+		benchmarkSink, _ = stats.PercentileNearestRank(makeFloatSlice(5), 50)
 	}
 }
 
@@ -237,7 +279,7 @@ func BenchmarkPercentileNearestRankLargeFloatSlice(b *testing.B) {
 	lf := makeFloatSlice(100000)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = stats.PercentileNearestRank(lf, 50)
+		benchmarkSink, _ = stats.PercentileNearestRank(lf, 50)
 	}
 }
 
