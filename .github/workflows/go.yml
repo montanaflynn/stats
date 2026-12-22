@@ -54,6 +54,8 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
+          # A new Go release can need a newer golangci-lint before lint
+          # passes again; update the version below when that happens.
           go-version: stable
           cache: false
 
@@ -116,12 +118,11 @@ jobs:
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   # Single status for branch protection, which requires a check named
-  # "tests". Lint isn't part of it, so a new Go release that golangci-lint
-  # doesn't support yet can't block merges.
+  # "tests": it passes only when every test job and lint pass
   tests:
     name: tests
     if: always()
-    needs: test
+    needs: [test, lint]
     runs-on: ubuntu-latest
     steps:
-      - run: test "${{ needs.test.result }}" = success
+      - run: test "${{ needs.test.result }}" = success && test "${{ needs.lint.result }}" = success
