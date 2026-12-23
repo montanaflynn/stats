@@ -2,6 +2,7 @@ package stats_test
 
 import (
 	"fmt"
+	"math"
 	"reflect"
 	"testing"
 
@@ -92,6 +93,49 @@ func TestMovingMax(t *testing.T) {
 		}
 		if !reflect.DeepEqual(c.out, got) {
 			t.Errorf("MovingMax(%v, %d) => %v != %v", c.in, c.window, got, c.out)
+		}
+	}
+}
+
+func TestMovingMinMaxLongInput(t *testing.T) {
+	nan, negZero := math.NaN(), math.Copysign(0, -1)
+	var up, down, mixed []float64
+	for i := 0; i < 300; i++ {
+		up = append(up, float64(i))
+		down = append(down, float64(300-i))
+		mixed = append(mixed, float64((i*7)%11-5))
+	}
+	withNaN := append([]float64{}, mixed...)
+	withNaN[3], withNaN[20], withNaN[21] = nan, nan, nan
+	var zeros []float64
+	for i := 0; i < 4; i++ {
+		zeros = append(zeros, 0, negZero, 0, 1, negZero, negZero, 0, -1, 0, negZero, 1, 0)
+	}
+
+	for _, c := range []struct {
+		name   string
+		moving func(stats.Float64Data, int) ([]float64, error)
+		scalar func(stats.Float64Data) (float64, error)
+	}{
+		{"MovingMin", stats.MovingMin, stats.Min},
+		{"MovingMax", stats.MovingMax, stats.Max},
+	} {
+		for _, in := range [][]float64{up, down, mixed, withNaN, zeros} {
+			for _, window := range []int{2, 5, 8, 70} {
+				if window > len(in) {
+					continue
+				}
+				got, err := c.moving(in, window)
+				if err != nil {
+					t.Errorf("%s(%v, %d) returned an error", c.name, in, window)
+				}
+				for i := range got {
+					want, _ := c.scalar(in[i : i+window])
+					if math.Float64bits(got[i]) != math.Float64bits(want) && !(math.IsNaN(got[i]) && math.IsNaN(want)) {
+						t.Errorf("%s(%v, %d)[%d] => %v != %v", c.name, in, window, i, got[i], want)
+					}
+				}
+			}
 		}
 	}
 }
