@@ -421,6 +421,16 @@ func TestNormFitOverflow(t *testing.T) {
 	}
 }
 
+func TestNormFitExtremeScales(t *testing.T) {
+	// The population standard deviation of {-x, x} is x even when x*x
+	// overflows or underflows.
+	for _, x := range []float64{math.MaxFloat64, math.SmallestNonzeroFloat64} {
+		if got := stats.NormFit([]float64{-x, x}); got != [2]float64{0, x} {
+			t.Errorf("NormFit([%g %g]) => %v; want [0 %g]", -x, x, got, x)
+		}
+	}
+}
+
 func TestNormInterval(t *testing.T) {
 	if got := stats.NormInterval(0.5, 0, 1); !veryclose(got[0], -0.6744897501960818) || !veryclose(got[1], 0.6744897501960818) {
 		t.Error("Input (50 % ), Expected {-0.6744897501960818, 0.6744897501960818}")
