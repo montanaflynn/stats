@@ -272,11 +272,8 @@ func NormEntropy(loc float64, scale float64) float64 {
 // Returns array of Mean followed by Standard Deviation.
 func NormFit(data []float64) [2]float64 {
 	mean, _ := Mean(data)
-	stdNumerator := 0.00
-	for i := 0; i < len(data); i++ {
-		stdNumerator += math.Pow(data[i]-mean, 2)
-	}
-	return [2]float64{mean, math.Sqrt((stdNumerator) / (float64(len(data))))}
+	std, _ := StandardDeviationPopulation(data)
+	return [2]float64{mean, std}
 }
 
 // NormMedian is the median of the distribution.
