@@ -42,6 +42,37 @@ func TestRound(t *testing.T) {
 	}
 }
 
+func TestRoundExtremes(t *testing.T) {
+	for _, c := range []struct {
+		number float64
+		places int
+		result float64
+	}{
+		// The product with 10^places overflows
+		{1e300, 10, 1e300},
+		{-1e300, 10, -1e300},
+		{math.MaxFloat64, 1, math.MaxFloat64},
+		// 10^places overflows
+		{1.5, 400, 1.5},
+		{0, 400, 0},
+		{5e-324, 1000, 5e-324},
+		{1.26e-309, 310, 1.3e-309},
+		// 10^places underflows
+		{5, -400, 0},
+		{math.MaxFloat64, -400, 0},
+		{math.Inf(1), -400, math.Inf(1)},
+		{math.Inf(-1), 400, math.Inf(-1)},
+	} {
+		m, err := stats.Round(c.number, c.places)
+		if err != nil {
+			t.Errorf("Round(%g, %d) returned an error: %v", c.number, c.places, err)
+		}
+		if m != c.result {
+			t.Errorf("Round(%g, %d) = %g, want %g", c.number, c.places, m, c.result)
+		}
+	}
+}
+
 func BenchmarkRound(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		benchmarkSink, _ = stats.Round(0.1111, 1)
