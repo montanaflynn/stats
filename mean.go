@@ -21,10 +21,39 @@ func Mean(input Float64Data) (float64, error) {
 		for _, n := range input {
 			sum += math.Ldexp(n, -e)
 		}
-		return math.Ldexp(sum/l, e), nil
+		return withinRange(math.Ldexp(sum/l, e), input), nil
 	}
 
-	return sum / l, nil
+	return withinRange(sum/l, input), nil
+}
+
+// withinRange returns the mean, or the nearest value of the input if rounding
+// carried the mean outside of the data. Without this the deviations of
+// constant data may not be zero. It stops as soon as two values enclose the mean,
+// and starts with the first and last so that sorted data needs no scan.
+func withinRange(mean float64, input Float64Data) float64 {
+	min, max := input[0], input[len(input)-1]
+	if min > max {
+		min, max = max, min
+	}
+	for _, v := range input {
+		if v < min {
+			min = v
+		}
+		if v > max {
+			max = v
+		}
+		if min <= mean && mean <= max {
+			return mean
+		}
+	}
+	if mean < min {
+		return min
+	}
+	if mean > max {
+		return max
+	}
+	return mean // NaN
 }
 
 // GeometricMean gets the geometric mean for a slice of numbers
