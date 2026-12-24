@@ -66,6 +66,69 @@ func TestMeanOverflow(t *testing.T) {
 	}
 }
 
+// The plain sum of equal values can round, which used to carry the mean just
+// outside of the data: below 0.1 for ten values, above it for three.
+func TestMeanWithinRange(t *testing.T) {
+	m := math.MaxFloat64
+	for _, c := range []struct {
+		in  []float64
+		out float64
+	}{
+		{repeat(0.1, 3), 0.1},
+		{repeat(0.1, 10), 0.1},
+		{repeat(-0.1, 3), -0.1},
+		{repeat(-0.1, 10), -0.1},
+		{repeat(m, 10), m},
+		{repeat(-m, 10), -m},
+		{[]float64{1, 0, 1}, 2.0 / 3},
+		{[]float64{0, 1, 0}, 1.0 / 3},
+	} {
+		if got, err := stats.Mean(c.in); err != nil || got != c.out {
+			t.Errorf("Mean(%v) => %v, %v; want %v", c.in, got, err, c.out)
+		}
+	}
+}
+
+// Statistics that divide by the spread of the data depend on the deviations
+// of constant data being exactly zero.
+func TestConstantInputRounding(t *testing.T) {
+	for _, n := range []int{3, 10} {
+		data := stats.Float64Data(repeat(0.1, n))
+		ramp := make(stats.Float64Data, n)
+		for i := range ramp {
+			ramp[i] = float64(i)
+		}
+		for name, call := range map[string]func() error{
+			"Correlation":     func() error { _, err := stats.Correlation(data, ramp); return err },
+			"AutoCorrelation": func() error { _, err := stats.AutoCorrelation(data, 1); return err },
+			"Skewness":        func() error { _, err := stats.Skewness(data); return err },
+			"Kurtosis":        func() error { _, err := stats.Kurtosis(data); return err },
+			"ZScore":          func() error { _, err := stats.ZScore(data); return err },
+		} {
+			if err := call(); err != stats.ErrZero {
+				t.Errorf("%s of %d equal values: got error %v, want ErrZero", name, n, err)
+			}
+		}
+		if got, p, err := stats.TTest(data, nil, 0.1); got != 0 || p != 1 || err != nil {
+			t.Errorf("one-sample TTest of %d equal values => %v, %v, %v; want 0, 1, nil", n, got, p, err)
+		}
+		if got, p, err := stats.TTest(data, data[:2], 0); got != 0 || p != 1 || err != nil {
+			t.Errorf("two-sample TTest of %d equal values => %v, %v, %v; want 0, 1, nil", n, got, p, err)
+		}
+		if _, _, err := stats.TTest(data, nil, 0.2); err != stats.ErrBounds {
+			t.Errorf("TTest of %d equal values against another mean: got error %v, want ErrBounds", n, err)
+		}
+	}
+}
+
+func repeat(v float64, n int) []float64 {
+	s := make([]float64, n)
+	for i := range s {
+		s[i] = v
+	}
+	return s
+}
+
 func BenchmarkMeanSmallFloatSlice(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		benchmarkSink, _ = stats.Mean(makeFloatSlice(5))
