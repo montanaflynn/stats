@@ -162,12 +162,12 @@ func LoadRawData(raw interface{}) (f Float64Data) {
 			r = append(r, v)
 		}
 	case io.Reader:
+		// Scan by word, since a Scanner stops at any token over 64 KiB
+		// and a line of data can be longer than that.
 		scanner := bufio.NewScanner(t)
+		scanner.Split(bufio.ScanWords)
 		for scanner.Scan() {
-			l := scanner.Text()
-			for _, v := range strings.Fields(l) {
-				r = append(r, v)
-			}
+			r = append(r, scanner.Text())
 		}
 	}
 
