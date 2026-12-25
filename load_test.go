@@ -183,3 +183,17 @@ func TestLoadRawData(t *testing.T) {
 		}
 	}
 }
+
+func TestLoadRawDataReaderLongLine(t *testing.T) {
+	// 40,000 numbers on one line is 80,000 bytes, more than the 64 KiB
+	// that a bufio.Scanner accepts as a single token.
+	line := strings.Repeat("7 ", 40000)
+
+	for _, raw := range []string{line, "1\n" + line + "\n2"} {
+		expected := stats.LoadRawData(raw)
+		actual := stats.LoadRawData(strings.NewReader(raw))
+		if !equal(actual, expected) {
+			t.Errorf("Expected %d values from the reader, got %d", len(expected), len(actual))
+		}
+	}
+}
