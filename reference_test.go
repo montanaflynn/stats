@@ -213,10 +213,8 @@ var refKnownFailures = map[string]struct {
 
 	// NaN handling that differs from the package convention that a NaN
 	// propagates.
-	"TrimmedMean/nan_p0.25": {why: "the sort puts NaN first and the trim drops it, giving 1.5; Mean and scipy give NaN"},
-	"TrimmedMean/nan_p0.49": {why: "the sort puts NaN first and the trim drops it, giving 1.5; Mean and scipy give NaN"},
-	"Winsorize/nan_p0.25":   {why: "the sort puts NaN first, so NaN counts as the smallest value; scipy counts it as the largest. Needs a convention"},
-	"Winsorize/nan_p0.49":   {why: "the sort puts NaN first, so NaN counts as the smallest value; scipy counts it as the largest. Needs a convention"},
+	"Winsorize/nan_p0.25": {why: "the sort puts NaN first, so NaN counts as the smallest value; scipy counts it as the largest. Needs a convention"},
+	"Winsorize/nan_p0.49": {why: "the sort puts NaN first, so NaN counts as the smallest value; scipy counts it as the largest. Needs a convention"},
 
 	// The percent is the decimal written, as documented since #189 and
 	// #191, but weights of 0.1 add up with more rounding than the 4-ulp
