@@ -9,7 +9,8 @@ import "math"
 // The percent parameter is the fraction removed from each tail and
 // must be in the range [0, 0.5). The number of elements trimmed from
 // each tail is floor(len(input) * percent). A percent of zero returns
-// the same result as Mean.
+// the same result as Mean. If the input contains a NaN the result is
+// NaN.
 func TrimmedMean(input Float64Data, percent float64) (float64, error) {
 	l := input.Len()
 	if l == 0 {
@@ -21,6 +22,11 @@ func TrimmedMean(input Float64Data, percent float64) (float64, error) {
 	// trimming floor(l * percent) elements from each tail.
 	if !(percent >= 0 && percent < 0.5) {
 		return math.NaN(), ErrBounds
+	}
+
+	// Sorting places a NaN below every number, so trimming could drop it
+	if hasNaN(input) {
+		return math.NaN(), nil
 	}
 
 	sorted := sortedCopy(input)

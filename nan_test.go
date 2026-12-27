@@ -32,6 +32,7 @@ func TestOrderStatisticsPropagateNaN(t *testing.T) {
 			{"PercentileOfScore", func() (float64, error) { return stats.PercentileOfScore(d, 2) }},
 			{"PercentileWeighted", func() (float64, error) { return stats.PercentileWeighted(d, y, 50) }},
 			{"PercentileWeighted weights", func() (float64, error) { return stats.PercentileWeighted(y, d, 50) }},
+			{"TrimmedMean", func() (float64, error) { return stats.TrimmedMean(d, 0.25) }},
 			{"ChebyshevDistance", func() (float64, error) { return stats.ChebyshevDistance(d, y) }},
 			{"ChebyshevDistance swapped", func() (float64, error) { return stats.ChebyshevDistance(y, d) }},
 			{"Spearman", func() (float64, error) { return stats.Spearman(d, y) }},
