@@ -133,6 +133,19 @@ func TestPercentileWeighted100(t *testing.T) {
 	}
 }
 
+func TestPercentileWeighted100TinyTail(t *testing.T) {
+	for _, weights := range []stats.Float64Data{
+		{1, math.SmallestNonzeroFloat64, 1, 0},
+		{math.MaxFloat64, math.SmallestNonzeroFloat64, math.MaxFloat64, 0},
+	} {
+		data := stats.Float64Data{2, 3, 1, 4}
+		got, err := stats.PercentileWeighted(data, weights, 100)
+		if err != nil || got != 3 {
+			t.Errorf("PercentileWeighted(%v, %v, 100) = (%v, %v), want (3, nil)", data, weights, got, err)
+		}
+	}
+}
+
 // A weight of 0 gives a value no share of the distribution, so it must
 // never be the result. Rounding used to return one in two ways: the
 // cumulative weight, summed in sorted order, falling just short of a
@@ -157,6 +170,7 @@ func TestPercentileWeightedZeroWeightResult(t *testing.T) {
 	}{
 		{stats.Float64Data{2, 3, 1, 4}, stats.Float64Data{1e-16, 1e-16, 1, 0}, 100, 3},
 		{data, weights, 100, 101},
+		{data, weights, math.Nextafter(100, 0), 101},
 		{stats.Float64Data{1, 2}, stats.Float64Data{0, 1e-300}, 1e-30, 2},
 		{stats.Float64Data{1, 2, 3}, stats.Float64Data{0, 0, 5e-324}, 1e-10, 3},
 	} {

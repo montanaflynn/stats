@@ -23,6 +23,7 @@ import (
 // so on an exact boundary the result can differ from NumPy's by one
 // rank: the 99.9th percentile of 1 through 1000 with equal weights is
 // 999 here and 1000 in NumPy.
+// For finite weights, the 100th percentile is the largest value with positive weight.
 //
 // The data and weights slices must be the same length. Weights must be
 // non-negative and at least one weight must be positive. The percent
@@ -74,7 +75,8 @@ func PercentileWeighted(data, weights Float64Data, percent float64) (percentile 
 	// The total is infinite when a weight is, or when finite weights near
 	// math.MaxFloat64 add up past it, and an infinite target would pick
 	// the wrong value.
-	if math.IsInf(totalWeight, 1) {
+	weightOverflow := math.IsInf(totalWeight, 1)
+	if weightOverflow {
 		// Infinite weights that all sit on one value hold all the mass,
 		// so that value is the percentile. On different values, how the
 		// mass splits between them is undefined. The first one is kept,
@@ -92,8 +94,22 @@ func PercentileWeighted(data, weights Float64Data, percent float64) (percentile 
 		if infAt >= 0 {
 			return pairs[infAt].value, nil
 		}
+	}
 
-		// Otherwise scale the weights down by a power of two above the
+	// At 100%, any positive weight extends the support even when it
+	// rounds away in the total or during scaling.
+	if percent == 100 {
+		largest := math.Inf(-1)
+		for _, p := range pairs {
+			if p.weight > 0 && p.value > largest {
+				largest = p.value
+			}
+		}
+		return largest, nil
+	}
+
+	if weightOverflow {
+		// Scale the weights down by a power of two above the
 		// length so their sum stays finite. Scaling is exact except for
 		// weights that become subnormal, and those round away next to the
 		// total, as tiny weights do on the unscaled path.
@@ -118,12 +134,8 @@ func PercentileWeighted(data, weights Float64Data, percent float64) (percentile 
 	// p% can land a few ulps below the target: 7/100 rounds up, and with
 	// unit weights on 1..100 the 7th value came back as 8. Lowering the
 	// target by 4 ulps absorbs that rounding, as R's fuzz in quantile
-	// does. At 100 the target is kept at 1 so the largest value is never
-	// skipped.
-	target := percent / 100
-	if percent < 100 {
-		target *= 1 - 4*0x1p-52
-	}
+	// does.
+	target := percent / 100 * (1 - 4*0x1p-52)
 	cumWeight := 0.0
 	for i := 0; i < l; i++ {
 		cumWeight += pairs[i].weight
