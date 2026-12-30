@@ -32,6 +32,21 @@ roundedMedian, _ := stats.Round(median, 0)
 fmt.Println(roundedMedian) // 4
 ```
 
+### Typed order statistics
+
+Import `github.com/montanaflynn/stats/gen` to call `gen.Min`, `gen.Max`,
+or `gen.Median` on a slice of integers or floats. These functions work on
+the input type directly, so a `uint64` median can preserve values beyond
+the exact integer range of `float64`.
+
+```go
+counts := []uint64{1 << 53, 1<<53 + 1, 1<<53 + 2}
+median, err := gen.Median(counts) // 9007199254740993, nil
+```
+
+An even-length integer median rounds toward zero. `gen.Median` leaves the
+input slice intact. This version of the module requires Go 1.24 or later.
+
 ## Documentation
 
 The entire API documentation is available on [pkg.go.dev](https://pkg.go.dev/github.com/montanaflynn/stats).
