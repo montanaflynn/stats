@@ -16,8 +16,8 @@ jobs:
         # arm64 fuses multiply-adds where amd64 does not, so float results
         # can round differently between them
         os: [ubuntu-latest, ubuntu-24.04-arm]
-        # 1.17 is the minimum version declared in go.mod
-        go-version: ["1.17", "stable"]
+        # 1.24.0 is the minimum version declared in go.mod
+        go-version: ["1.24.0", "stable"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,12 +31,13 @@ jobs:
 
       - name: Run tests
         if: matrix.go-version != 'stable'
-        run: go test
+        run: go test ./...
 
       - name: Run tests with race detector and coverage
         if: matrix.go-version == 'stable'
-        run: go test -race -coverprofile=coverage.txt -covermode=atomic
+        run: go test -race -coverprofile=coverage.txt -covermode=atomic . ./gen
 
+      # The standalone example programs are built by go test ./... in the minimum-version job.
       # Every statement must be covered on both architectures, since some
       # code paths only run on one of them
       - name: Check coverage
@@ -103,7 +104,7 @@ jobs:
 
       - name: Build the report
         run: |
-          go test -coverprofile=coverage.txt -covermode=atomic
+          go test -coverprofile=coverage.txt -covermode=atomic . ./gen
           mkdir -p site
           go tool cover -html=coverage.txt -o site/index.html
           pct=$(go tool cover -func=coverage.txt | awk '/^total:/ {print $NF}')

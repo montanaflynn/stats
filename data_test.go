@@ -2,11 +2,9 @@ package stats_test
 
 import (
 	"math"
-	"math/rand"
 	"reflect"
 	"runtime"
 	"testing"
-	"time"
 
 	"github.com/montanaflynn/stats"
 )
@@ -39,7 +37,6 @@ func makeFloatSlice(c int) []float64 {
 
 func makeRandFloatSlice(c int) []float64 {
 	lf := make([]float64, 0, c)
-	rand.Seed(time.Now().UTC().UnixNano())
 	for i := 0; i < c; i++ {
 		f := float64(i * 100)
 		lf = append(lf, f)
