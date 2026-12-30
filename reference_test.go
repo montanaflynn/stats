@@ -223,17 +223,6 @@ var refKnownFailures = map[string]struct {
 	// tolerance #189 allows, a limit accepted there.
 	"PercentileWeighted/one_to_250_p64.4_tenths": {why: "weights of 0.1 add up with rounding past the 4-ulp tolerance from #189, a known accepted limit"},
 
-	// A negative scale is not rejected: the density is negative and the
-	// distribution is mirrored. scipy returns NaN; these functions have
-	// no error return, so NaN would be the fix.
-	"NormPdf/x1_loc0_scale-1":    {why: "a negative scale gives a negative density, -0.242"},
-	"NormCdf/x1_loc0_scale-1":    {why: "a negative scale mirrors the distribution, 0.159"},
-	"NormLogCdf/x1_loc0_scale-1": {why: "a negative scale mirrors the distribution, -1.84"},
-	"NormSf/x1_loc0_scale-1":     {why: "a negative scale mirrors the distribution, 0.841"},
-	"NormLogSf/x1_loc0_scale-1":  {why: "a negative scale mirrors the distribution, -0.173"},
-	"NormPpf/p0.3_loc0_scale-1":  {why: "a negative scale mirrors the distribution, 0.524"},
-	"NormIsf/p0.3_loc0_scale-1":  {why: "a negative scale mirrors the distribution, -0.524"},
-
 	// Precision of the algorithm, where the inputs determine the answer
 	// to full precision.
 	"NormInterval/a1e-10_loc0_scale1": {why: "(1-alpha)/2 cancels; 8e-8 relative error, the same as scipy.stats.norm.interval"},
