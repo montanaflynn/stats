@@ -46,6 +46,9 @@ func NormBoxMullerRvs(loc float64, scale float64, size int) []float64 {
 
 // NormPdf is the probability density function.
 func NormPdf(x float64, loc float64, scale float64) float64 {
+	if scale < 0 {
+		return math.NaN()
+	}
 	return (math.Pow(math.E, -(math.Pow(x-loc, 2))/(2*math.Pow(scale, 2)))) / (scale * math.Sqrt(2*math.Pi))
 }
 
@@ -61,11 +64,17 @@ func NormLogPdf(x float64, loc float64, scale float64) float64 {
 
 // NormCdf is the cumulative distribution function.
 func NormCdf(x float64, loc float64, scale float64) float64 {
+	if scale < 0 {
+		return math.NaN()
+	}
 	return 0.5 * math.Erfc(-(x-loc)/(scale*math.Sqrt2))
 }
 
 // NormLogCdf is the log of the cumulative distribution function.
 func NormLogCdf(x float64, loc float64, scale float64) float64 {
+	if scale < 0 {
+		return math.NaN()
+	}
 	z := (x - loc) / scale
 	if z > 0 {
 		return math.Log1p(-0.5 * math.Erfc(z/math.Sqrt2))
@@ -75,11 +84,17 @@ func NormLogCdf(x float64, loc float64, scale float64) float64 {
 
 // NormSf is the survival function (also defined as 1 - cdf, but sf is sometimes more accurate).
 func NormSf(x float64, loc float64, scale float64) float64 {
+	if scale < 0 {
+		return math.NaN()
+	}
 	return 0.5 * math.Erfc((x-loc)/(scale*math.Sqrt2))
 }
 
 // NormLogSf is the log of the survival function.
 func NormLogSf(x float64, loc float64, scale float64) float64 {
+	if scale < 0 {
+		return math.NaN()
+	}
 	z := (x - loc) / scale
 	if z < 0 {
 		return math.Log1p(-0.5 * math.Erfc(-z/math.Sqrt2))
@@ -127,6 +142,9 @@ func NormPpf(p float64, loc float64, scale float64) (x float64) {
 		phigh = 1 - plow
 	)
 
+	if scale < 0 {
+		return math.NaN()
+	}
 	if p < normSmallestNormal {
 		if p < 0 {
 			return math.NaN()
@@ -201,6 +219,9 @@ func normPpfSubnormal(p float64) float64 {
 
 // NormIsf is the inverse survival function (inverse of sf).
 func NormIsf(p float64, loc float64, scale float64) float64 {
+	if scale < 0 {
+		return math.NaN()
+	}
 	// isf(p) == ppf(1-p), reached by reflecting the standard normal so that
 	// loc stays out of the negation and 1-p is never formed.
 	return loc - scale*NormPpf(p, 0, 1)
