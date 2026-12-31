@@ -37,16 +37,17 @@ func KendallTau(data1, data2 Float64Data) (float64, error) {
 	var concordant, discordant, tiedX, tiedY float64
 	for i := 0; i < l1; i++ {
 		for j := i + 1; j < l1; j++ {
-			dx := data1[i] - data1[j]
-			dy := data2[i] - data2[j]
+			// Equal infinities are ties, but subtracting them produces NaN.
+			sameX := data1[i] == data1[j]
+			sameY := data2[i] == data2[j]
 			switch {
-			case dx == 0 && dy == 0:
+			case sameX && sameY:
 				// Pairs tied in both variables are excluded
-			case dx == 0:
+			case sameX:
 				tiedX++
-			case dy == 0:
+			case sameY:
 				tiedY++
-			case (dx > 0) == (dy > 0):
+			case (data1[i] > data1[j]) == (data2[i] > data2[j]):
 				concordant++
 			default:
 				discordant++
