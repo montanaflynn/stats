@@ -9,6 +9,8 @@
    {"name": "a1_b10_p1e-10", "args": [1, 10, 1e-10], "want": 9.9999999955e-10, "ref": "mpmath", "note": "P(a <= X <= b) for the number of trials X; scipy.stats.geom.cdf(b) - cdf(a-1)"},
    {"name": "a10_b20_p0.999999", "args": [10, 20, 0.999999], "want": 1.000000000258801e-54, "ref": "mpmath", "note": "P(a <= X <= b) for the number of trials X; scipy.stats.geom.cdf(b) - cdf(a-1)", "scipy": 0.0},
    {"name": "a1_b1000000_p1e-07", "args": [1, 1000000, 1e-07], "want": 0.0951625864882278, "ref": "mpmath", "note": "P(a <= X <= b) for the number of trials X; scipy.stats.geom.cdf(b) - cdf(a-1)"},
+   {"name": "a1000000001_b1000000001_p1e-09", "args": [1000000001, 1000000001, 1e-09], "want": 3.678794409875026e-10, "ref": "mpmath", "note": "P(a <= X <= b) for the number of trials X; scipy.stats.geom.cdf(b) - cdf(a-1)", "scipy": 3.678795046369032e-10},
+   {"name": "a1000000001_b2000000000_p1e-09", "args": [1000000001, 2000000000, 1e-09], "want": 0.23254415788622518, "ref": "mpmath", "note": "P(a <= X <= b) for the number of trials X; scipy.stats.geom.cdf(b) - cdf(a-1)"},
    {"name": "a100_b200_p0.5", "args": [100, 200, 0.5], "want": 1.5777218104420236e-30, "ref": "mpmath", "note": "P(a <= X <= b) for the number of trials X; scipy.stats.geom.cdf(b) - cdf(a-1)", "scipy": 0.0},
    {"name": "a1_b1_p0", "args": [1, 1, 0.0], "want": 0.0, "ref": "convention", "note": "p = 0 never succeeds, so the probability is 0; scipy.stats.geom returns NaN"},
    {"name": "a1_b5_p0", "args": [1, 5, 0.0], "want": 0.0, "ref": "convention", "note": "p = 0 never succeeds, so the probability is 0; scipy.stats.geom returns NaN"},

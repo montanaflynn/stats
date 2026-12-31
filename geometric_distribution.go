@@ -17,15 +17,20 @@ func ProbGeom(a int, b int, p float64) (prob float64, err error) {
 		return math.NaN(), ErrBounds
 	}
 
-	q := 1 - p // probability of failure
-
-	if a == b {
-		return p * math.Pow(q, float64(a-1)), nil
+	// Compute (1-p)^(a-1) without rounding 1-p to 1 for small p.
+	// There are no prior trials at a=1, even when logQ is -Inf (p=1).
+	logQ := math.Log1p(-p)
+	survival := 1.0
+	if a > 1 {
+		survival = math.Exp(float64(a-1) * logQ)
 	}
 
-	// closed form of the sum p*q^(k-1) over k = a..b; expm1/log1p keep
-	// 1-q^n accurate where direct subtraction would cancel
-	return math.Pow(q, float64(a-1)) * -math.Expm1(float64(b-a+1)*math.Log1p(-p)), nil
+	if a == b {
+		return survival * p, nil
+	}
+
+	// Expm1 keeps 1-(1-p)^(b-a+1) accurate for short intervals.
+	return survival * -math.Expm1(float64(b-a+1)*logQ), nil
 }
 
 // ProbGeom generates the expectation or average number of trials
