@@ -869,7 +869,7 @@ def run_slices():
     gen1(f, "Rescale", ref_rescale)
     gen1(f, "Sigmoid", ref_sigmoid, extra={"large": [-800.0, -40.0, 40.0, 800.0]})
     gen1(f, "SoftMax", ref_softmax, extra={"large": [1000.0, 1001.0, 999.0], "very_negative": [-1000.0, -1001.0]})
-    gen1(f, "ZScore", ref_zscore)
+    gen1(f, "ZScore", ref_zscore, extra={"opposite_max": [-MAX, MAX], "opposite_tiny": [-TINY, TINY]})
 
 
 # ---------------------------------------------------------------------------
