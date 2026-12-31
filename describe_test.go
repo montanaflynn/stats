@@ -86,3 +86,34 @@ func TestDescribeString(t *testing.T) {
 		t.Errorf("String output is not correct")
 	}
 }
+
+func TestDescribePercentileOrder(t *testing.T) {
+	data := stats.Float64Data{7, 1, 9, 3}
+	percents := []float64{75, 0, 25, 75, 50}
+	got, err := stats.Describe(data, false, &percents)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.DescriptionPercentiles) != 4 {
+		t.Fatalf("unexpected percentiles: %v", got.DescriptionPercentiles)
+	}
+	for i, p := range []float64{75, 25, 75, 50} {
+		want, _ := stats.Percentile(data, p)
+		if v := got.DescriptionPercentiles[i]; v.Percentile != p || v.Value != want {
+			t.Errorf("percentile %d: got %v, want %v%% = %v", i, v, p, want)
+		}
+	}
+}
+
+func BenchmarkDescribeQuartiles(b *testing.B) {
+	data := stats.Float64Data{
+		34, 28, 43, 56, 23, 47, 51, 30, 19, 42, 55, 29, 38, 26, 44, 31,
+		48, 33, 39, 22, 41, 27, 59, 40, 32, 45, 36, 24, 52, 37, 49, 35,
+	}
+	percents := []float64{25, 50, 75}
+	b.ReportAllocs()
+	for i := 0; i < b.N; i++ {
+		d, _ := stats.Describe(data, false, &percents)
+		benchmarkSink = d.DescriptionPercentiles[1].Value
+	}
+}

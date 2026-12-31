@@ -27,6 +27,11 @@ import (
 //
 // [1] https://www.itl.nist.gov/div898/handbook/prc/section2/prc262.htm
 func Percentile(input Float64Data, percent float64) (percentile float64, err error) {
+	var sorted Float64Data
+	return percentileWithSortedCopy(input, percent, &sorted)
+}
+
+func percentileWithSortedCopy(input Float64Data, percent float64, sorted *Float64Data) (percentile float64, err error) {
 	length := input.Len()
 	if length == 0 {
 		return math.NaN(), EmptyInputErr
@@ -44,13 +49,14 @@ func Percentile(input Float64Data, percent float64) (percentile float64, err err
 		return input[0], nil
 	}
 
-	// Sorting places a NaN below every number, so it has no rank
-	if hasNaN(input) {
-		return math.NaN(), nil
+	if *sorted == nil {
+		// Sorting places a NaN below every number, so it has no rank
+		if hasNaN(input) {
+			return math.NaN(), nil
+		}
+		*sorted = sortedCopy(input)
 	}
-
-	// Start by sorting a copy of the slice
-	c := sortedCopy(input)
+	c := *sorted
 
 	// Use the standard linear interpolation method:
 	// rank = (percent / 100) * (n - 1)
