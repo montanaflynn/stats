@@ -33,6 +33,11 @@ func TestKendallTau(t *testing.T) {
 		{"Perfect Concordant", []float64{1, 2, 3, 4, 5}, []float64{10, 20, 30, 40, 50}, 1.0, nil},
 		{"Perfect Discordant", []float64{1, 2, 3, 4, 5}, []float64{5, 4, 3, 2, 1}, -1.0, nil},
 
+		// Equal infinities count as ties just like equal finite values.
+		{"Tied positive infinities", []float64{1, math.Inf(1), math.Inf(1)}, []float64{1, 2, 3}, 2 / math.Sqrt(6), nil},
+		{"Tied negative infinities", []float64{3, 2, 1}, []float64{math.Inf(-1), math.Inf(-1), 1}, -2 / math.Sqrt(6), nil},
+		{"Constant infinite scores", []float64{math.Inf(1), math.Inf(1)}, []float64{1, 2}, 0, stats.ErrZero},
+
 		// Verified against SciPy kendalltau
 		{"Ties in both variables (SciPy)", []float64{1, 2, 2, 3}, []float64{1, 2, 3, 3}, 0.8, nil},
 		{"Adjacent swap (SciPy)", []float64{1, 2, 3, 4, 5}, []float64{1, 2, 3, 5, 4}, 0.8, nil},
