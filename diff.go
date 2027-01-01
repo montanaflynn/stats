@@ -1,5 +1,7 @@
 package stats
 
+import "math"
+
 // Diff calculates the successive differences of the input slice,
 // returning input[i] - input[i-1] for each i in 1..len(input)-1.
 // The output has length len(input) - 1; a single-element input
@@ -35,7 +37,15 @@ func PercentChange(input Float64Data) ([]float64, error) {
 	change := make([]float64, input.Len()-1)
 
 	for i := 1; i < input.Len(); i++ {
-		change[i-1] = (input[i] - input[i-1]) / input[i-1]
+		prev, curr := input[i-1], input[i]
+		delta := curr - prev
+		if math.IsInf(math.Abs(delta), 1) && !math.IsInf(prev, 0) && !math.IsInf(curr, 0) {
+			// Finite inputs can overflow the subtraction only when their
+			// signs differ. Dividing first is safe from cancellation here.
+			change[i-1] = curr/prev - 1
+		} else {
+			change[i-1] = delta / prev
+		}
 	}
 
 	return change, nil

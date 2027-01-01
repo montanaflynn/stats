@@ -165,7 +165,6 @@ var refKnownFailures = map[string]struct {
 	"Covariance/near_max_signs":             {why: "running mean of products computes Inf - Inf = NaN; the covariance is -Inf"},
 	"CovariancePopulation/near_max":         {why: "products of deviations overflow to -Inf and +Inf; the covariance is +Inf (arm64 gives -Inf, amd64 NaN)"},
 	"ZScore/near_max_signs":                 {why: "x - mean overflows to -Inf; the z-score is -1.07"},
-	"PercentChange/near_max_signs":          {why: "x[i] - x[i-1] overflows to -Inf; the change is about -2.05"},
 	"NormFit/near_max_signs":                {why: "math.Pow(x-mean, 2) overflows; the standard deviation is 1.55e308"},
 	"NormPdf/x1e+308_loc0_scale1e+308":      {why: "(x-loc)^2 and scale^2 overflow to Inf/Inf = NaN; the density is 2.42e-309"},
 	"NormEntropy/loc0_scale1e+308":          {why: "scale*sqrt(2*pi*e) overflows; the entropy is 710.6 (quality plan section 6)"},
