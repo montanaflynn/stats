@@ -37,6 +37,7 @@ func LinearRegression(s Series) (regressions Series, err error) {
 		lo.Y >= -math.MaxFloat64 && hi.Y <= math.MaxFloat64 {
 		return Series{s[0], s[1]}, nil
 	}
+	meanYOriginal := compensatedYSum(s) / float64(len(s))
 
 	// Fit in the transformed units. The slope itself need not fit in
 	// float64 in the original units, so undo the scaling only on output.
@@ -52,6 +53,15 @@ func LinearRegression(s Series) (regressions Series, err error) {
 	}
 	meanX := sumX / float64(len(s))
 	meanY := sumY / float64(len(s))
+	meanYFit := y0 + meanY/sy
+	useOriginalMean := false
+	if !math.IsNaN(meanYOriginal) && !math.IsInf(meanYOriginal, 0) {
+		meanScale := math.Max(math.Abs(meanYOriginal), math.Abs(meanYFit))
+		if meanScale == 0 {
+			meanScale = 1
+		}
+		useOriginalMean = math.Max(math.Abs(lo.Y), math.Abs(hi.Y)) > math.Ldexp(meanScale, 26)
+	}
 
 	var covariance, variance float64
 	for _, coordinate := range regressions {
@@ -62,12 +72,31 @@ func LinearRegression(s Series) (regressions Series, err error) {
 	gradient := covariance / variance
 
 	for i, c := range regressions {
-		regressions[i] = Coordinate{
-			X: s[i].X,
-			Y: y0 + (meanY+gradient*(c.X-meanX))/sy,
+		fit := y0 + (meanY+gradient*(c.X-meanX))/sy
+		if useOriginalMean {
+			fit = meanYOriginal + gradient*(c.X-meanX)/sy
 		}
+		regressions[i] = Coordinate{X: s[i].X, Y: fit}
 	}
 	return regressions, nil
+}
+
+// compensatedYSum keeps a small residual when large coordinates
+// cancel. The transformed fit still handles overflow in the slope sums, while
+// the original mean retains the intercept's low-order bits.
+func compensatedYSum(s Series) float64 {
+	var sum, correction float64
+	for _, c := range s {
+		v := c.Y
+		t := sum + v
+		if math.Abs(sum) >= math.Abs(v) {
+			correction += (sum - t) + v
+		} else {
+			correction += (v - t) + sum
+		}
+		sum = t
+	}
+	return sum + correction
 }
 
 // linearAxis returns an origin and a power-of-two scale for one axis.
