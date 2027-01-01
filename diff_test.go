@@ -133,3 +133,14 @@ func BenchmarkPercentChangeLargeFloatSlice(b *testing.B) {
 		benchmarkSink = r[len(r)-1]
 	}
 }
+
+func TestPercentChangeOverflow(t *testing.T) {
+	const max = math.MaxFloat64
+	got, err := stats.PercentChange([]float64{max, -max, max / 2, math.Inf(1), max})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got[0] != -2 || got[1] != -1.5 || !math.IsInf(got[2], 1) || !math.IsNaN(got[3]) {
+		t.Errorf("PercentChange = %v, want [-2 -1.5 +Inf NaN]", got)
+	}
+}
