@@ -22,7 +22,11 @@ type descriptionPercentile struct {
 
 // Describe generates descriptive statistics about a provided dataset, similar to python's pandas.describe()
 func Describe(input Float64Data, allowNaN bool, percentiles *[]float64) (*Description, error) {
-	return DescribePercentileFunc(input, allowNaN, percentiles, Percentile)
+	// Share one sorted copy across the requested percentiles.
+	var sorted Float64Data
+	return DescribePercentileFunc(input, allowNaN, percentiles, func(data Float64Data, p float64) (float64, error) {
+		return percentileWithSortedCopy(data, p, &sorted)
+	})
 }
 
 // Describe generates descriptive statistics about a provided dataset, similar to python's pandas.describe()
