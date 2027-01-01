@@ -12,14 +12,13 @@ func SoftMax(input Float64Data) ([]float64, error) {
 
 	s := 0.0
 	c, _ := Max(input)
-	for _, e := range input {
-		s += math.Exp(e - c)
-	}
-
 	sm := make([]float64, len(input))
 	for i, v := range input {
-		sm[i] = math.Exp(v-c) / s
+		sm[i] = math.Exp(v - c)
+		s += sm[i]
 	}
-
+	for i := range sm {
+		sm[i] /= s
+	}
 	return sm, nil
 }
