@@ -152,6 +152,58 @@ func TestLinearRegressionWithLargeXOffset(t *testing.T) {
 	assertRegressionY(t, stats.LinearRegression, data, []float64{1, 2, 3}, 1e-12)
 }
 
+func TestLinearRegressionWithExtremeValues(t *testing.T) {
+	// The points lie on a line even when the variance or slope cannot
+	// be represented in the original units.
+	for _, tc := range []struct {
+		name string
+		x, y float64
+	}{
+		{"overflowing variance", 0x1p520, 1},
+		{"overflowing slope", math.SmallestNonzeroFloat64, 0x1p1023},
+		{"underflowing slope", 0x1p1023, math.SmallestNonzeroFloat64},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			data := stats.Series{{tc.x, tc.y}, {0, 0}, {-tc.x, -tc.y}}
+			assertRegressionY(t, stats.LinearRegression, data, []float64{tc.y, 0, -tc.y}, 0)
+		})
+	}
+}
+
+func TestLinearRegressionWithAdjacentLargeX(t *testing.T) {
+	// The sum overflows, and scaling alone still rounds the midpoint
+	// of two adjacent floats to one of the endpoints.
+	x := math.Nextafter(math.MaxFloat64, 0)
+	data := stats.Series{{x, 0}, {math.MaxFloat64, 3}, {x, 2}, {math.MaxFloat64, 5}}
+	assertRegressionY(t, stats.LinearRegression, data, []float64{1, 4, 1, 4}, 0)
+}
+
+func TestLinearRegressionWithExtremeEndpoints(t *testing.T) {
+	// With two points, rounding the slope before evaluating the fit can
+	// take a fitted value just beyond MaxFloat64.
+	data := stats.Series{{-1e160, -math.MaxFloat64}, {1e160, math.MaxFloat64}}
+	assertRegressionY(t, stats.LinearRegression, data, []float64{-math.MaxFloat64, math.MaxFloat64}, 0)
+}
+
+func TestLinearRegressionKeepsSmallResidual(t *testing.T) {
+	// Scaling all Y values down to unit magnitude would erase the last one.
+	data := stats.Series{{-1, 1e100}, {1, -1e100}, {0, 3e-240}}
+	assertRegressionYRelative(t, stats.LinearRegression, data, []float64{1e100, -1e100, 1e-240}, 1e-14)
+}
+
+func TestLinearRegressionKeepsFlatResidual(t *testing.T) {
+	// The covariance is exactly zero, but the mean is not.
+	data := stats.Series{{-1, 1e100}, {1, 1e100}, {0, -2e100}, {0, 4e-240}}
+	assertRegressionYRelative(t, stats.LinearRegression, data, []float64{1e-240, 1e-240, 1e-240, 1e-240}, 1e-14)
+}
+
+func TestLinearRegressionWithLargeSpread(t *testing.T) {
+	// These points lie on y = x. Subtracting the first X from every X
+	// before taking the mean would lose the small coordinate.
+	data := stats.Series{{-1e180, -1e180}, {1e180, 1e180}, {3, 3}}
+	assertRegressionYRelative(t, stats.LinearRegression, data, []float64{-1e180, 1e180, 3}, 1e-14)
+}
+
 func TestExponentialRegression(t *testing.T) {
 	data := []stats.Coordinate{
 		{1, 2.3},
@@ -258,6 +310,7 @@ func TestRegressionsRejectInvalidDomains(t *testing.T) {
 	}{
 		{"linear single point", stats.LinearRegression, stats.Series{{2, 7}}, stats.ErrBounds},
 		{"linear constant x", stats.LinearRegression, stats.Series{{2, 1}, {2, 3}, {2, 5}}, stats.ErrBounds},
+		{"linear rounded mean x", stats.LinearRegression, stats.Series{{0.1, 1}, {0.1, 2}, {0.1, 4}}, stats.ErrBounds},
 		{"exponential zero y issue 31", stats.ExponentialRegression, stats.Series{{1, 0}, {2, 3.3}}, stats.ErrYCoord},
 		{"exponential single point", stats.ExponentialRegression, stats.Series{{2, 7}}, stats.ErrBounds},
 		{"exponential constant x", stats.ExponentialRegression, stats.Series{{2, 1}, {2, 3}, {2, 5}}, stats.ErrBounds},
