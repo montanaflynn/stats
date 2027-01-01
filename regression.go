@@ -21,34 +21,106 @@ func LinearRegression(s Series) (regressions Series, err error) {
 		return nil, EmptyInputErr
 	}
 
+	// Test the actual range: the mean of identical X values can round
+	// away from them, and the variance of distinct X can underflow.
+	lo, hi := s[0], s[0]
+	for _, c := range s[1:] {
+		lo.X, hi.X = math.Min(lo.X, c.X), math.Max(hi.X, c.X)
+		lo.Y, hi.Y = math.Min(lo.Y, c.Y), math.Max(hi.Y, c.Y)
+	}
+	if lo.X == hi.X {
+		return nil, ErrBounds
+	}
+	// Two finite points determine their line exactly. Rounding a slope
+	// first can turn a fitted endpoint at MaxFloat64 into infinity.
+	if len(s) == 2 && lo.X >= -math.MaxFloat64 && hi.X <= math.MaxFloat64 &&
+		lo.Y >= -math.MaxFloat64 && hi.Y <= math.MaxFloat64 {
+		return Series{s[0], s[1]}, nil
+	}
+	meanYOriginal := compensatedYSum(s) / float64(len(s))
+
+	// Fit in the transformed units. The slope itself need not fit in
+	// float64 in the original units, so undo the scaling only on output.
+	x0, sx := linearAxis(lo.X, hi.X)
+	y0, sy := linearAxis(lo.Y, hi.Y)
+	regressions = make(Series, len(s))
 	var sumX, sumY float64
-	for _, coordinate := range s {
-		sumX += coordinate.X
-		sumY += coordinate.Y
+	for i, c := range s {
+		x, y := (c.X-x0)*sx, (c.Y-y0)*sy
+		regressions[i] = Coordinate{x, y}
+		sumX += x
+		sumY += y
 	}
 	meanX := sumX / float64(len(s))
 	meanY := sumY / float64(len(s))
+	meanYFit := y0 + meanY/sy
+	useOriginalMean := false
+	if !math.IsNaN(meanYOriginal) && !math.IsInf(meanYOriginal, 0) {
+		meanScale := math.Max(math.Abs(meanYOriginal), math.Abs(meanYFit))
+		if meanScale == 0 {
+			meanScale = 1
+		}
+		useOriginalMean = math.Max(math.Abs(lo.Y), math.Abs(hi.Y)) > math.Ldexp(meanScale, 26)
+	}
 
 	var covariance, variance float64
-	for _, coordinate := range s {
+	for _, coordinate := range regressions {
 		dx := coordinate.X - meanX
 		covariance += dx * (coordinate.Y - meanY)
 		variance += dx * dx
 	}
-	if variance == 0 {
-		return nil, ErrBounds
-	}
 	gradient := covariance / variance
 
-	// Create the new regression series
-	for j := 0; j < len(s); j++ {
-		regressions = append(regressions, Coordinate{
-			X: s[j].X,
-			Y: meanY + gradient*(s[j].X-meanX),
-		})
+	for i, c := range regressions {
+		fit := y0 + (meanY+gradient*(c.X-meanX))/sy
+		if useOriginalMean {
+			fit = meanYOriginal + gradient*(c.X-meanX)/sy
+		}
+		regressions[i] = Coordinate{X: s[i].X, Y: fit}
+	}
+	return regressions, nil
+}
+
+// compensatedYSum keeps a small residual when large coordinates
+// cancel. The transformed fit still handles overflow in the slope sums, while
+// the original mean retains the intercept's low-order bits.
+func compensatedYSum(s Series) float64 {
+	var sum, correction float64
+	for _, c := range s {
+		v := c.Y
+		t := sum + v
+		if math.Abs(sum) >= math.Abs(v) {
+			correction += (sum - t) + v
+		} else {
+			correction += (v - t) + sum
+		}
+		sum = t
+	}
+	return sum + correction
+}
+
+// linearAxis returns an origin and a power-of-two scale for one axis.
+func linearAxis(lo, hi float64) (origin, scale float64) {
+	// If the common offset costs at least half the significand, subtract
+	// one endpoint first. This is exact for nearby values and keeps the
+	// mean of adjacent floats from rounding to one endpoint.
+	if hi-lo <= math.Abs(lo)*0x1p-26 {
+		origin = lo
 	}
 
-	return regressions, nil
+	// Keep the largest deviation's exponent within [-448, 448]. This
+	// leaves room to square even a one-ulp difference and to sum up to
+	// 2^63 products. Scaling all the way to 1 can erase small residuals.
+	const limit = 448
+	_, e := math.Frexp(math.Max(math.Abs(lo-origin), math.Abs(hi-origin)))
+	switch {
+	case e > limit:
+		return origin, math.Ldexp(1, limit-e)
+	case e < -limit:
+		return origin, math.Ldexp(1, -limit-e)
+	default:
+		return origin, 1
+	}
 }
 
 // ExponentialRegression returns an exponential regression on data series.
